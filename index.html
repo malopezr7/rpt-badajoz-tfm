@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Generador de la Relación de Puestos de Trabajo (RPT) y su valoración (VPT) para entidades locales de la provincia de Badajoz, con documento listo para el BOP. Funciona sin conexión.">
+<title>Generador RPT Express-Modular | Provincia de Badajoz (BOP)</title>
+<style>
+:root{
+  --blue:#0f2d52;--blue-2:#1e4b82;--blue-l:#e8eef6;
+  --green:#007a3d;--green-2:#006431;--green-l:#e6f4ed;
+  --bg:#f4f6f9;--card:#fff;--text:#1f2937;--muted:#4b5563;--border:#d1d5db;--border-l:#e5e7eb;
+  --warn-bg:#fff8e6;--warn-b:#e0b04a;--warn-t:#6b4a00;
+  --danger:#b42318;--danger-l:#fdecea;
+  --radius:10px;--shadow:0 1px 2px rgba(15,45,82,.08),0 1px 3px rgba(15,45,82,.06);
+  --focus:#f59e0b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:16px;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,h4{line-height:1.25;color:var(--blue)}
+a{color:var(--blue-2)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:0;background:#fff;color:var(--blue);padding:8px 12px;z-index:100}
+.skip:focus{left:8px;top:8px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.icon{width:1.1em;height:1.1em;flex:none;vertical-align:-.15em}
+
+/* ---------- Cabecera ---------- */
+.app-header{background:var(--blue);color:#fff;border-bottom:4px solid var(--green)}
+.app-header .wrap{padding-top:14px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.brand-main{display:flex;align-items:center;gap:12px}
+.brand-logo{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px;display:flex}
+.brand-logo svg{width:30px;height:30px;color:#6ee7a8}
+.brand h1{color:#fff;font-size:1.25rem;margin:2px 0 0}
+.brand p{margin:0;font-size:.8rem;color:#d6deea}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:4px;background:var(--green);color:#fff}
+.tag.alt{background:rgba(255,255,255,.15);font-weight:600}
+.header-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-status{font-size:.78rem;color:#d6deea;display:flex;align-items:center;gap:6px}
+.save-status .dot{width:8px;height:8px;border-radius:50%;background:#6ee7a8}
+.save-status.error .dot{background:#fca5a5}
+
+/* ---------- Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:.9rem;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid transparent;cursor:pointer;text-decoration:none;line-height:1.2;min-height:40px;transition:background .15s,border-color .15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-2)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:var(--green-2)}
+.btn-light{background:#fff;color:var(--blue);border-color:var(--border)}
+.btn-light:hover{background:#f3f4f6}
+.btn-ghost{background:transparent;color:var(--blue-2);border-color:transparent;text-decoration:underline;padding-left:6px;padding-right:6px}
+.btn-danger{background:#fff;color:var(--danger);border-color:#f1b5ae}
+.btn-danger:hover{background:var(--danger-l)}
+.btn-danger-solid{background:var(--danger);color:#fff}
+.btn-lg{font-size:1.05rem;padding:13px 22px;min-height:50px;border-radius:10px}
+.btn-sm{font-size:.82rem;padding:6px 10px;min-height:34px}
+.btn-on-dark{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.btn-on-dark:hover{background:rgba(255,255,255,.2)}
+.btn-on-dark[aria-current="page"]{background:#fff;color:var(--blue)}
+
+/* ---------- Barra de herramientas ---------- */
+.toolbar{background:#fff;border-bottom:1px solid var(--border-l)}
+.toolbar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px;padding-bottom:8px}
+.toolbar .sep{width:1px;height:26px;background:var(--border);margin:0 4px}
+.toolbar-label{font-size:.78rem;color:var(--muted);font-weight:600;margin-right:2px}
+.tools-toggle{display:none}
+.tools-menu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1}
+.tools-menu .push-end{margin-left:auto}
+.tools-toggle .chev{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 2px 0 4px;transition:transform .15s}
+.tools-toggle[aria-expanded="true"] .chev{transform:rotate(-135deg);margin-top:3px}
+.step-btn{position:relative}
+.step-btn .lbl-short,.only-mobile{display:none}
+
+/* ---------- Stepper ---------- */
+.stepper{margin-top:14px}
+.stepper ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.step-btn{width:100%;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#e5ebf3;padding:9px 12px;border-radius:9px;font:inherit;font-size:.9rem;cursor:pointer;text-align:left}
+.step-btn:hover{background:rgba(255,255,255,.16)}
+.step-btn .num{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.step-btn[aria-current="step"]{background:#fff;color:var(--blue);font-weight:700;border-color:#fff}
+.step-btn[aria-current="step"] .num{background:var(--green)}
+.step-btn .count{margin-left:auto;background:var(--green);color:#fff;font-size:.75rem;padding:1px 8px;border-radius:999px;font-weight:700}
+.progress{display:flex;align-items:center;gap:12px;margin-top:10px}
+.progress-text{font-size:.9rem;font-weight:600;color:#fff;margin:0;white-space:nowrap}
+.progress-bar{flex:1;height:6px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden}
+.progress-bar span{display:block;height:100%;background:#6ee7a8;width:33%;transition:width .25s}
+
+/* ---------- Contenido ---------- */
+main{flex:1;width:100%}
+main .wrap{padding-top:22px;padding-bottom:30px}
+.section-head{margin-bottom:16px}
+.section-head .kicker{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green)}
+.section-head h2{margin:2px 0 4px;font-size:1.45rem}
+.section-head h2:focus{outline:none}
+.section-head p{margin:0;color:var(--muted);max-width:75ch}
+.card{background:var(--card);border:1px solid var(--border-l);border-radius:12px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h3{margin:0 0 4px;font-size:1.1rem}
+.card .lead{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.hero{background:linear-gradient(135deg,#fff 0%,#eef4fb 100%);border:1px solid #cfdcec}
+.hero-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}
+.hero h3{font-size:1.25rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.mini-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mini-steps li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--border-l);border-radius:9px;padding:9px 11px;font-size:.88rem}
+.mini-steps .num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex:none}
+
+/* ---------- Formularios ---------- */
+.grid{display:grid;gap:16px}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{min-width:0}
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.field label,.field .label{font-size:.88rem;font-weight:600;color:#111827}
+.field .tech{font-weight:400;color:var(--muted)}
+.field input[type=text],.field input[type=number],.field input[type=date],.field select,.field textarea{width:100%;font:inherit;font-size:.95rem;padding:9px 11px;border:1px solid #9ca3af;border-radius:8px;background:#fff;color:var(--text);min-height:42px}
+.field textarea{min-height:80px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue-2);outline:3px solid rgba(245,158,11,.6);outline-offset:1px}
+.field .hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.field-vp input{border-color:var(--green)!important;background:var(--green-l)!important;font-weight:700;color:var(--green)!important}
+.help-btn{font:inherit;font-size:.75rem;font-weight:600;color:var(--blue-2);background:var(--blue-l);border:1px solid #c5d3e6;border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap;min-height:26px}
+.help-btn:hover{background:#dbe5f2}
+.help-btn[aria-expanded="true"]{background:var(--blue-2);color:#fff;border-color:var(--blue-2)}
+.help{font-size:.84rem;background:#f8fafc;border:1px solid #d6e0ec;border-left:4px solid var(--blue-2);border-radius:6px;padding:8px 10px;margin:4px 0 6px;color:#1f2937}
+.help p{margin:0 0 4px}.help p:last-child{margin:0}
+.help .ej{color:var(--green-2);font-weight:600}
+fieldset{border:1px solid var(--border-l);border-radius:10px;padding:12px 14px 14px;margin:0 0 14px}
+legend{font-weight:700;color:var(--blue);padding:0 6px;font-size:.95rem}
+.check{display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--green);flex:none}
+.bloques{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.bloques label{display:flex;align-items:flex-start;gap:8px;background:#fff;border:1px solid #bfe3cf;border-radius:8px;padding:7px 9px;font-size:.84rem;cursor:pointer}
+.bloques input{width:18px;height:18px;margin-top:1px;accent-color:var(--green);flex:none}
+.fs-poli{background:var(--green-l);border-color:#bfe3cf}
+
+/* ---------- Plegables ---------- */
+details.fold{background:#fff;border:1px solid var(--border-l);border-radius:12px;box-shadow:var(--shadow);margin-bottom:18px}
+details.fold>summary{cursor:pointer;padding:15px 20px;font-weight:700;color:var(--blue);list-style:none;display:flex;align-items:center;gap:10px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none}
+details.fold[open]>summary::before{transform:rotate(45deg)}
+details.fold>summary .opt{font-weight:400;color:var(--muted);font-size:.85rem}
+details.fold .fold-body{padding:0 20px 20px}
+
+/* ---------- Plantillas ---------- */
+.tpl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tpl{border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:#fafbfc}
+.tpl .pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--blue-l);color:var(--blue)}
+.tpl .pill.g{background:var(--green-l);color:var(--green-2)}
+.tpl .pill.a{background:#fdf1d6;color:#7a4b00}
+.tpl h4{margin:8px 0 4px;font-size:1rem;color:#111827}
+.tpl p{margin:0;font-size:.84rem;color:var(--muted)}
+.tpl .meta{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* ---------- Avisos ---------- */
+.avisos{border-radius:10px;padding:12px 16px;margin:0 0 18px;font-size:.9rem}
+.avisos.warn{background:var(--warn-bg);border:1px solid var(--warn-b);color:var(--warn-t)}
+.avisos.ok{background:var(--green-l);border:1px solid #a7d7bc;color:#0b4d2b}
+.avisos h3{font-size:.95rem;margin:0 0 4px;color:inherit;display:flex;gap:8px;align-items:center}
+.avisos ul{margin:4px 0 0;padding-left:20px}
+.avisos li{margin:2px 0}
+
+/* ---------- Navegación entre pasos ---------- */
+.step-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:18px;margin-top:6px}
+.step-nav .spacer{flex:1}
+.step-nav .note{font-size:.84rem;color:var(--muted)}
+
+/* ---------- Paso 2 ---------- */
+.kpis-intro{margin:0 0 8px;font-size:.88rem;color:var(--muted);max-width:90ch}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--border-l);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi .k-label{font-size:.8rem;color:var(--muted);margin:0;font-weight:600}
+.kpi .k-value{font-size:1.45rem;font-weight:800;color:var(--blue);margin:2px 0 0;line-height:1.2}
+.kpi .k-value.green{color:var(--green)}
+.kpi .k-value.sm{font-size:1.1rem}
+.kpi .k-sub{font-size:.75rem;color:var(--muted);margin:2px 0 0}
+.layout-2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.list-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.puesto{border:1px solid var(--border-l);border-radius:10px;padding:14px;background:#fbfcfd;margin-bottom:10px}
+.puesto.editing{border-color:var(--focus);box-shadow:0 0 0 2px rgba(245,158,11,.35)}
+.puesto-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.puesto h4{margin:0;font-size:1rem;color:#111827;display:inline}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;font-weight:700;background:var(--blue);color:#fff;padding:2px 7px;border-radius:5px;margin-right:6px}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:4px;vertical-align:1px}
+.badge.f{background:var(--blue-l);color:var(--blue)}
+.badge.l{background:#fdf1d6;color:#7a4b00}
+.badge.r{background:#efe7fb;color:#5b2a9a}
+.badge.p{background:var(--green-l);color:var(--green-2)}
+.puesto .datos{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.puesto .datos strong{color:#111827}
+.puesto .vpt-box{background:#fff;border:1px solid var(--border-l);border-radius:8px;padding:6px 10px;text-align:right;flex:none}
+.puesto .vpt-box .pts{font-size:.8rem;color:var(--muted);margin:0}
+.puesto .vpt-box .eur{font-size:1rem;font-weight:800;color:var(--green);margin:0}
+.puesto .funciones{font-size:.85rem;color:#374151;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--border-l)}
+.puesto .acciones{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.empty{text-align:center;padding:28px 18px;border:2px dashed var(--border);border-radius:12px;background:#fff}
+.empty h4{margin:0 0 6px;font-size:1.05rem}
+.empty p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.empty .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.form-card{position:sticky;top:12px}
+.form-card.is-editing{border-color:var(--focus);box-shadow:0 0 0 2px rgba(245,158,11,.35)}
+.edit-banner{background:#fff4d6;border:1px solid var(--warn-b);border-radius:8px;padding:8px 10px;font-size:.88rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- Calculadora VPT ---------- */
+.vpt{background:#f8fafc;border-color:#cfdcec}
+.vpt-total{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;background:#fff;border:1px solid #bfe3cf;border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.vpt-total .big{font-size:1.15rem;font-weight:800;color:var(--green)}
+.vpt-total .pts{font-weight:700;color:var(--blue)}
+.factor{padding:10px 0;border-top:1px solid var(--border-l)}
+.factor:first-of-type{border-top:0}
+.factor-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.factor-head .name{font-weight:700;font-size:.9rem;color:#111827}
+.factor-desc{margin:2px 0 0;font-size:.82rem;color:#374151}
+.factor-desc .ej{display:block;color:var(--green-2);font-weight:600;font-size:.78rem}
+.vpt-intro{margin:0 0 10px;font-size:.84rem;color:var(--muted)}
+.factor-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+.factor-row input[type=range]{flex:1;accent-color:var(--blue);min-width:0;height:28px}
+.factor-row input[type=number]{width:78px;font:inherit;font-size:.95rem;padding:6px 8px;border:1px solid #9ca3af;border-radius:7px;text-align:right}
+.scale{display:grid;grid-template-columns:7fr 6fr 7fr;font-size:.7rem;color:var(--muted);margin-top:2px;margin-right:88px}
+.scale span{border-top:3px solid #cbd5e1;padding-top:2px;text-align:center}
+.scale span:nth-child(1){border-color:#cbd5e1}
+.scale span:nth-child(2){border-color:#93b4d8}
+.scale span:nth-child(3){border-color:#3d6fa8}
+.factor-meta{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;margin-top:4px;color:var(--muted)}
+.nivel-tag{font-weight:700;padding:1px 8px;border-radius:999px;font-size:.75rem}
+.nivel-bajo{background:#eef2f7;color:#334155}
+.nivel-medio{background:#dbe7f5;color:#1e4b82}
+.nivel-alto{background:#1e4b82;color:#fff}
+
+/* ---------- Paso 3 / Documento ---------- */
+.doc-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.print-wrap{background:#e9edf2;border-radius:12px;padding:18px;margin-bottom:18px}
+#print-area{background:#fff;border:1px solid #cbd5e1;box-shadow:0 2px 6px rgba(0,0,0,.08);border-radius:6px;padding:36px 40px;max-width:1050px;margin:0 auto}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:8px}
+.table-scroll .bop-table{min-width:880px}
+.scroll-hint{display:none;font-size:.8rem;color:var(--muted);margin:0 0 6px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#print-area [contenteditable="true"]{outline:2px dashed var(--warn-b);background:#fffbea;border-radius:4px;padding:4px 6px;cursor:text}
+#print-area [contenteditable="true"]:focus{outline:3px solid var(--focus);background:#fff7dc}
+
+/* ---------- Guía ---------- */
+.guide{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
+.toc{position:sticky;top:12px;background:#fff;border:1px solid var(--border-l);border-radius:12px;padding:14px;font-size:.9rem}
+.toc h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+.toc ol{margin:0;padding-left:20px}
+.toc li{margin:4px 0}
+.guide .card h3{font-size:1.2rem;margin-bottom:8px}
+.guide .card h4{margin:14px 0 4px;font-size:1rem}
+.guide p,.guide li{font-size:.95rem}
+.guide ul,.guide ol{padding-left:22px}
+.gloss{margin:0}
+.gloss dt{font-weight:700;color:var(--blue);margin-top:10px}
+.gloss dd{margin:2px 0 0 0;color:#374151;font-size:.93rem}
+.faq details{border:1px solid var(--border-l);border-radius:8px;margin-bottom:8px;background:#fafbfc}
+.faq summary{cursor:pointer;padding:10px 12px;font-weight:600;color:#111827}
+.faq details p{margin:0;padding:0 12px 12px;font-size:.93rem}
+.legal{background:var(--warn-bg);border:1px solid var(--warn-b);color:var(--warn-t);border-radius:10px;padding:12px 16px;font-size:.9rem}
+.export-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.export-table th,.export-table td{border:1px solid var(--border-l);padding:8px 10px;text-align:left;vertical-align:top}
+.export-table th{background:#f3f4f6}
+
+/* ---------- Diálogos ---------- */
+dialog{border:0;border-radius:14px;padding:0;max-width:620px;width:calc(100% - 32px);box-shadow:0 20px 50px rgba(0,0,0,.3);color:var(--text)}
+dialog::backdrop{background:rgba(15,45,82,.55)}
+.dlg-body{padding:22px 24px}
+.dlg-body h2{margin:0 0 8px;font-size:1.3rem}
+.dlg-body p{margin:0 0 10px}
+.dlg-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:14px 24px;background:#f8fafc;border-top:1px solid var(--border-l);border-radius:0 0 14px 14px}
+.intro-steps{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.intro-steps li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border-l);border-radius:10px;padding:10px 12px}
+.intro-steps .num{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.intro-steps strong{display:block;color:var(--blue)}
+.intro-steps span{font-size:.9rem;color:var(--muted)}
+
+/* ---------- Toast ---------- */
+/* Abajo y centrado: los botones de cada paso están a izquierda (Atrás) y derecha (Continuar). */
+#toast{position:fixed;left:50%;bottom:18px;z-index:60;background:var(--blue);color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,.25);font-size:.9rem;width:max-content;max-width:min(400px,calc(100% - 36px));opacity:0;transform:translate(-50%,10px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none;visibility:hidden}
+#toast.show{opacity:1;transform:translate(-50%,0);visibility:visible}
+
+footer.app-footer{background:#fff;border-top:1px solid var(--border-l);font-size:.82rem;color:var(--muted)}
+footer.app-footer .wrap{padding-top:14px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer.app-footer p{margin:0}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1000px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .layout-2{grid-template-columns:1fr}
+  .form-card{position:static}
+  .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guide{grid-template-columns:1fr}
+  .toc{position:static}
+}
+@media (max-width:720px){
+  body{font-size:15px}
+  .grid-3,.grid-2,.tpl-grid,.hero-grid,.bloques{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Cabecera compacta: título en una línea, sin etiquetas ni subtítulo */
+  .app-header .wrap{padding-top:8px;padding-bottom:8px}
+  .brand{gap:4px 8px;flex-wrap:wrap}
+  .brand-main{gap:8px;min-width:0;flex:1 1 0}
+  .brand-main>div:last-child{min-width:0}
+  .brand-logo{padding:5px;border-radius:8px}
+  .brand-logo svg{width:20px;height:20px}
+  .brand h1{font-size:.98rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand .tags,.brand p{display:none}
+  .header-links{display:contents}
+  .header-links .btn{padding:5px 9px;min-height:34px;font-size:.8rem}
+  .save-status{order:3;flex-basis:100%;font-size:.72rem;min-width:0}
+  #save-status-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hide-mobile{display:none!important}
+  /* Stepper en una fila: número + nombre corto */
+  .stepper{margin-top:8px}
+  .stepper ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .step-btn{padding:5px 6px;gap:5px;font-size:.8rem;justify-content:center;border-radius:8px}
+  .step-btn .num{width:22px;height:22px;font-size:.78rem}
+  .step-btn .lbl-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .step-btn .lbl-short{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .step-btn .count{margin-left:0;padding:0 6px;font-size:.7rem}
+  .progress{display:none}
+  /* Barra de herramientas plegada en un botón «Acciones / Archivo» */
+  .toolbar .wrap{padding-top:6px;padding-bottom:6px}
+  .tools-toggle{display:inline-flex;width:100%;justify-content:space-between}
+  .tools-menu{display:none;flex-direction:column;align-items:stretch;width:100%;gap:6px;padding:4px 0 6px}
+  .toolbar.open .tools-menu{display:flex}
+  .tools-menu .btn{justify-content:flex-start;min-height:40px}
+  .tools-menu .toolbar-label{margin:6px 0 0}
+  .tools-menu .push-end{margin-left:0;margin-top:8px}
+  .tools-menu .only-mobile{display:inline-flex}
+  /* Aviso emergente a todo el ancho, abajo */
+  #toast{left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:10px 10px 0 0;transform:translateY(10px);text-align:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  #toast.show{transform:none}
+  .card{padding:16px}
+  #print-area{padding:18px 14px}
+  .print-wrap{padding:8px}
+  .scroll-hint{display:block}
+  .step-nav .btn{flex:1 1 auto}
+  .toolbar .sep{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style id="bop-css">
+.bop-paper{font-family:Georgia,"Times New Roman",serif;color:#111827;line-height:1.55;background:#fff}
+.bop-paper p{margin:0}
+.bop-cabecera{width:100%;border-collapse:collapse;border-bottom:2px solid #111827;margin-bottom:22px}
+.bop-cabecera td{vertical-align:bottom;padding:0 0 10px 0}
+.bop-kicker{font-family:Arial,Helvetica,sans-serif;font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:#4b5563}
+.bop-boletin{font-size:16px;margin:2px 0;text-transform:uppercase;letter-spacing:.03em;color:#111827;font-family:Georgia,"Times New Roman",serif}
+.bop-sub{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#374151}
+.bop-encabezado{text-align:center;margin:0 0 20px}
+.bop-entidad{font-weight:bold;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.bop-titulo{font-size:15.5px;text-transform:uppercase;text-decoration:underline;margin:6px 0 0;color:#111827;font-family:Georgia,"Times New Roman",serif}
+.bop-cuerpo{text-align:justify;font-size:13.5px;margin-bottom:22px}
+.bop-cuerpo p{margin:0 0 10px}
+.bop-anexo{font-family:Arial,Helvetica,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.06em;background:#1f2937;color:#ffffff;padding:6px 10px;margin:0 0 8px}
+.bop-anexo.verde{background:#007a3d}
+.bop-table{width:100%;border-collapse:collapse}
+.bop-table th,.bop-table td{border:1px solid #374151;padding:6px 8px;font-size:12px;vertical-align:top}
+.bop-table th{background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;font-size:10.5px;text-transform:uppercase;font-weight:bold}
+.bop-table tfoot td{background:#f3f4f6;font-weight:bold}
+.t-c{text-align:center}.t-r{text-align:right}.b{font-weight:bold}
+.mono{font-family:"Courier New",Courier,monospace}
+.bop-escala{font-size:11px;color:#4b5563}
+.bop-poli{font-size:10px;font-weight:bold;color:#065f46;margin-top:2px}
+.bop-leyenda{font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:normal}
+.bop-pie-tabla{font-family:Arial,Helvetica,sans-serif;font-size:11px;text-transform:uppercase}
+.bop-recursos{border-top:1px solid #9ca3af;padding-top:14px;margin:22px 0 28px;font-size:12.5px;text-align:justify}
+.bop-recursos .b{margin-bottom:4px}
+.bop-firmas{width:100%;margin-top:20px;font-family:Arial,Helvetica,sans-serif;font-size:12px;border-collapse:collapse}
+.bop-firmas td{vertical-align:top;padding:0;width:50%}
+.bop-firmas p{margin:0 0 4px}
+.bop-firma-hueco{margin-top:26px!important;color:#374151}
+.page-break{page-break-before:always;break-before:page;border-top:2px dashed #9ca3af;padding-top:16px;margin-top:10px}
+.bop-nota{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#4b5563;margin:0 0 10px!important}
+.bop-ficha{border:1px solid #6b7280;padding:8px 12px;margin-bottom:10px;font-size:12px;page-break-inside:avoid;break-inside:avoid}
+.bop-ficha-cab{width:100%;border-collapse:collapse;border-bottom:1px solid #d1d5db;margin-bottom:6px}
+.bop-ficha-cab td{font-weight:bold;padding:0 0 4px 0;vertical-align:top}
+.bop-ficha p{margin:0 0 4px}
+</style>
+<style>
+@media print{
+  @page{size:A4 landscape;margin:1.2cm}
+  body{background:#fff!important;margin:0!important;padding:0!important;display:block}
+  .no-print,dialog,#toast{display:none!important}
+  main .wrap{padding:0!important;max-width:none!important}
+  #tab-bop,#tab-bop[hidden]{display:block!important}
+  .print-wrap{background:none!important;padding:0!important;margin:0!important}
+  #print-area{display:block!important;box-shadow:none!important;border:none!important;padding:0!important;margin:0!important;width:100%!important;max-width:100%!important;border-radius:0}
+  #print-area [contenteditable]{outline:none!important;background:none!important;padding:0!important}
+  .table-scroll{overflow:visible!important}
+  .table-scroll .bop-table{min-width:0!important}
+  .scroll-hint{display:none!important}
+  .bop-table thead{display:table-header-group}
+  /* La fila de totales sale una sola vez, al final (no al pie de cada página) */
+  .bop-table tfoot{display:table-row-group}
+  .bop-table tr{page-break-inside:avoid;break-inside:avoid}
+  .page-break{border-top:none!important;padding-top:0!important}
+  .bop-anexo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a class="skip no-print" href="#contenido">Saltar al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m5.6-4A12 12 0 0112 2.9a12 12 0 01-8.6 3A12 12 0 003 9c0 5.6 3.8 10.3 9 11.6 5.2-1.3 9-6 9-11.6 0-1-.1-2-.4-3z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M8 12l4 4 4-4M12 4v12"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 8l-4-4-4 4M12 4v12"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2M9 21h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM17 9V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 16.7l-4.3 4.2a2 2 0 01-2.8 0l-4.3-4.2a8 8 0 1111.4 0z"/><circle cx="12" cy="11" r="3"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7l5 5-5 5M18 12H6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M6 12h12"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<!-- ======================= CABECERA ======================= -->
+<header class="app-header no-print">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-main">
+        <div class="brand-logo"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+        <div>
+          <div class="tags"><span class="tag">Administración Local · Extremadura</span><span class="tag alt">Formato BOP Badajoz</span></div>
+          <h1>Generador RPT Express-Modular</h1>
+          <p>Relación de Puestos de Trabajo y valoración (VPT) para entidades locales · LFPE 13/2015 · TREBEP</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <span id="save-status" class="save-status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="save-status-text">Guardado automático activado</span></span>
+        <button type="button" class="btn btn-sm btn-on-dark hide-mobile" data-action="intro">¿Cómo funciona?</button>
+        <button type="button" class="btn btn-sm btn-on-dark" id="btn-tab-guia" data-action="ir" data-tab="tab-guia">Guía de uso</button>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Pasos para elaborar la RPT">
+      <ol>
+        <li><button type="button" class="step-btn" id="btn-tab-entidad" data-action="ir" data-tab="tab-entidad"><span class="num">1</span><span class="lbl-long">Datos del Ayuntamiento</span><span class="lbl-short" aria-hidden="true">Datos</span></button></li>
+        <li><button type="button" class="step-btn" id="btn-tab-puestos" data-action="ir" data-tab="tab-puestos"><span class="num">2</span><span class="lbl-long">Puestos y valoración</span><span class="lbl-short" aria-hidden="true">Puestos</span><span class="count" id="badge-count-puestos" aria-label="puestos definidos">0</span></button></li>
+        <li><button type="button" class="step-btn" id="btn-tab-bop" data-action="ir" data-tab="tab-bop"><span class="num">3</span><span class="lbl-long">Documento para el BOP</span><span class="lbl-short" aria-hidden="true">Documento</span></button></li>
+      </ol>
+      <div class="progress">
+        <p class="progress-text" id="step-progress">Paso 1 de 3 · Datos del Ayuntamiento</p>
+        <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- ======================= HERRAMIENTAS ======================= -->
+<div class="toolbar no-print" role="toolbar" aria-label="Archivo y exportación">
+  <div class="wrap">
+    <button type="button" class="btn btn-sm btn-light tools-toggle" id="tools-toggle" aria-expanded="false" aria-controls="tools-menu">Acciones / Archivo<span class="chev" aria-hidden="true"></span></button>
+    <div class="tools-menu" id="tools-menu">
+    <button type="button" class="btn btn-sm btn-green" data-action="guarena"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Ejemplo Guareña</button>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="toolbar-label">Tu trabajo:</span>
+    <button type="button" class="btn btn-sm btn-light" data-action="exportar-json" title="Descarga un archivo .json con todos tus datos para seguir otro día"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Guardar copia (.json)</button>
+    <button type="button" class="btn btn-sm btn-light" data-action="abrir-json" title="Abre un archivo .json guardado antes (también los del prototipo original)"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Abrir copia (.json)</button>
+    <input type="file" id="import-json" accept=".json,application/json" hidden>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="toolbar-label">Documento:</span>
+    <button type="button" class="btn btn-sm btn-light" data-action="word"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg>Word (.doc)</button>
+    <button type="button" class="btn btn-sm btn-light" data-action="imprimir"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>PDF / Imprimir</button>
+    <span class="sep" aria-hidden="true"></span>
+    <a class="btn btn-sm btn-light" id="link-offline" href="index.html" download="Generador-RPT-Badajoz.html"><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg>Descargar para usar sin conexión</a>
+    <button type="button" class="btn btn-sm btn-light only-mobile" data-action="intro">¿Cómo funciona?</button>
+    <button type="button" class="btn btn-sm btn-danger push-end" data-action="resetear">Empezar de cero</button>
+    </div>
+  </div>
+</div>
+
+<main id="contenido">
+<div class="wrap">
+
+<!-- ======================= PASO 1 ======================= -->
+<section id="tab-entidad" class="tab-content no-print" aria-labelledby="h-entidad">
+  <div class="section-head">
+    <span class="kicker">Paso 1 de 3</span>
+    <h2 id="h-entidad" tabindex="-1">Datos del Ayuntamiento</h2>
+    <p>Indica a qué entidad corresponde la RPT <span class="tech">(Relación de Puestos de Trabajo: la lista oficial de puestos y lo que cobra cada uno)</span> y cuántos euros vale cada punto de la valoración. Todo se guarda solo y puedes cambiarlo cuando quieras.</p>
+  </div>
+
+  <div class="card hero">
+    <div class="hero-grid">
+      <div>
+        <h3>¿Es la primera vez? Empieza con un ejemplo real</h3>
+        <p class="lead" style="margin:0">Carga la RPT de ejemplo de <strong>Guareña</strong> (6.665 habitantes, con el núcleo de Torrefresneda) y verás cómo queda cada paso. Después puedes cambiar cualquier dato o empezar de cero.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-green btn-lg" data-action="guarena"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Empezar con el ejemplo de Guareña</button>
+          <button type="button" class="btn btn-light" data-action="intro">¿Cómo funciona?</button>
+          <button type="button" class="btn btn-ghost" data-action="ir" data-tab="tab-guia">Ver la guía de uso</button>
+        </div>
+      </div>
+      <ol class="mini-steps" aria-label="Resumen de los 3 pasos">
+        <li><span class="num">1</span><span><strong>Datos del Ayuntamiento:</strong> nombre, fechas y valor del punto.</span></li>
+        <li><span class="num">2</span><span><strong>Puestos:</strong> crea cada puesto y puntúalo con 5 factores.</span></li>
+        <li><span class="num">3</span><span><strong>Documento:</strong> anuncio y anexos listos para el BOP.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Datos básicos de la entidad</h3>
+    <p class="lead">Aparecen en la cabecera y en el texto del anuncio del BOP.</p>
+    <div class="grid grid-3">
+      <div class="field">
+        <div class="field-head"><label for="ent-tipo">Tipo de entidad</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-tipo">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-tipo" hidden><p>Cómo se denomina oficialmente la entidad en el anuncio. Usa «Excmo.» o «Ilmo.» solo si el municipio tiene ese tratamiento.</p><p class="ej">Ejemplo: Ayuntamiento.</p></div>
+        <select id="ent-tipo" data-ent>
+          <option value="Excmo. Ayuntamiento">Excmo. Ayuntamiento</option>
+          <option value="Ilmo. Ayuntamiento">Ilmo. Ayuntamiento</option>
+          <option value="Ayuntamiento" selected>Ayuntamiento</option>
+          <option value="Entidad Local Menor">Entidad Local Menor (ELM)</option>
+          <option value="Mancomunidad Integral de Municipios">Mancomunidad Integral de Municipios</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="ent-nombre">Nombre del municipio o entidad</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-nombre">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-nombre" hidden><p>Se usa en el título del anuncio («Pleno de este Ayuntamiento de…») y en el lugar de la firma.</p><p class="ej">Ejemplo: Guareña.</p></div>
+        <input type="text" id="ent-nombre" data-ent placeholder="Ej.: Guareña" autocomplete="off">
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="ent-comarca">Comarca o entorno</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-comarca">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-comarca" hidden><p>Dato informativo que aparece en la cabecera del documento. Puedes indicar la comarca y la mancomunidad a la que pertenece. Si no lo sabes, puedes dejarlo vacío.</p><p class="ej">Ejemplo: Vegas Altas · Mancomunidad Integral Guadiana.</p></div>
+        <input type="text" id="ent-comarca" data-ent placeholder="Ej.: Vegas Altas / Mancomunidad Guadiana" autocomplete="off">
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="ent-habitantes">Habitantes</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-hab">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-hab" hidden><p>Población de referencia (padrón). Te ayuda a elegir la plantilla por tramo de población y aparece en la cabecera.</p><p class="ej">Ejemplo: 6665 en Guareña.</p></div>
+        <input type="number" id="ent-habitantes" data-ent min="0" inputmode="numeric" placeholder="Ej.: 6665">
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="ent-ejercicio">Año <span class="tech">(ejercicio presupuestario)</span></label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-ej">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-ej" hidden><p>Año del presupuesto al que se aplica esta RPT.</p><p class="ej">Ejemplo: 2026.</p></div>
+        <input type="number" id="ent-ejercicio" data-ent inputmode="numeric" value="2026">
+      </div>
+      <div class="field field-vp">
+        <div class="field-head"><label for="ent-valor-punto">Euros por punto <span class="tech">(valor del punto VPT, €/año)</span></label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-vp">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-vp" hidden><p>Cuántos euros al año vale cada punto de la valoración. El complemento específico anual de un puesto = <strong>puntos × valor del punto</strong>. Lo fija la entidad según su presupuesto, normalmente tras negociarlo en la Mesa.</p><p class="ej">Ejemplo: con 15 €, un puesto de 600 puntos tiene 9.000 € al año de complemento específico.</p></div>
+        <input type="number" step="0.01" min="0" id="ent-valor-punto" inputmode="decimal" value="14.50">
+        <p class="hint">Cada puesto puede sumar de 0 a 1.000 puntos (5 factores × 200).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Aprobación de la RPT</h3>
+    <p class="lead">Si aún no tienes alguna fecha, déjala vacía: el documento mostrará «[fecha pendiente]» y podrás completarla más tarde.</p>
+    <div class="grid grid-3">
+      <div class="field">
+        <div class="field-head"><label for="ent-fecha-mesa">Fecha de la Mesa General de Negociación</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-mesa">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-mesa" hidden><p>Día en que la entidad y la representación del personal (sindicatos) negociaron la RPT. Es un trámite previo a la aprobación en el Pleno.</p><p class="ej">Ejemplo: 20/10/2026.</p></div>
+        <input type="date" id="ent-fecha-mesa" data-ent>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="ent-fecha-pleno">Fecha del Pleno</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-pleno">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-pleno" hidden><p>Día de la sesión plenaria en que se aprobó la RPT. También se usa como fecha de firma del anuncio.</p><p class="ej">Ejemplo: 12/11/2026.</p></div>
+        <input type="date" id="ent-fecha-pleno" data-ent>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="ent-tipo-acuerdo">Tipo de acuerdo</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-acuerdo">¿Qué es esto?</button></div>
+        <div class="help" id="h-ent-acuerdo" hidden><p>Qué aprobó el Pleno. <strong>Inicial:</strong> primer acuerdo, antes del periodo de exposición pública. <strong>Definitiva:</strong> la versión final. <strong>Modificación:</strong> cambios sobre una RPT ya aprobada. Cambia el título del anuncio («Anuncio de aprobación definitiva…»).</p><p class="ej">Ejemplo: Aprobación definitiva.</p></div>
+        <select id="ent-tipo-acuerdo" data-ent>
+          <option value="aprobación inicial">Aprobación inicial</option>
+          <option value="aprobación definitiva" selected>Aprobación definitiva</option>
+          <option value="modificación de la RPT">Modificación de la RPT</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <details class="fold" id="fold-firma">
+    <summary>Datos de firma y expediente <span class="opt">· opcional, para el pie del documento</span></summary>
+    <div class="fold-body">
+      <div class="grid grid-3">
+        <div class="field">
+          <div class="field-head"><label for="ent-alcalde">Alcalde/sa o Presidencia</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-alc">¿Qué es esto?</button></div>
+          <div class="help" id="h-ent-alc" hidden><p>Nombre de quien firma el anuncio como Alcaldía o Presidencia.</p><p class="ej">Ejemplo: D./Dña. Nombre y apellidos.</p></div>
+          <input type="text" id="ent-alcalde" data-ent placeholder="Ej.: D./Dña. [Nombre Alcalde/sa]" autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="ent-secretario">Secretaría-Intervención</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-sec">¿Qué es esto?</button></div>
+          <div class="help" id="h-ent-sec" hidden><p>Nombre de la persona titular de la Secretaría-Intervención, que firma junto a la Alcaldía.</p><p class="ej">Ejemplo: D./Dña. Nombre y apellidos.</p></div>
+          <input type="text" id="ent-secretario" data-ent placeholder="Ej.: D./Dña. [Nombre Secretario/a-Interventor/a]" autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="ent-expediente">Número de expediente</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-ent-exp">¿Qué es esto?</button></div>
+          <div class="help" id="h-ent-exp" hidden><p>Referencia interna del expediente administrativo de la RPT. Aparece en la cabecera.</p><p class="ej">Ejemplo: EXP-2026/RPT-001.</p></div>
+          <input type="text" id="ent-expediente" data-ent placeholder="Ej.: EXP-2026/RPT-001" autocomplete="off">
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="fold" id="fold-plantillas">
+    <summary>Plantillas por tramo de población o mancomunidad <span class="opt">· opcional, para empezar con puestos tipo</span></summary>
+    <div class="fold-body">
+      <p class="lead" style="color:var(--muted);font-size:.92rem;margin-top:0">Cada plantilla carga un conjunto de puestos típicos que luego puedes adaptar. Sustituye los puestos que tengas (te lo preguntaremos antes).</p>
+      <div class="tpl-grid">
+        <div class="tpl">
+          <div><span class="pill">Menos de 2.000 hab.</span>
+            <h4>Municipio pequeño polivalente</h4>
+            <p>Secretaría-Intervención, administrativo polivalente (padrón, registro, contabilidad), auxiliar de atención, encargado y operarios múltiples.</p>
+            <p class="meta" data-tpl-count="pequeno"></p></div>
+          <button type="button" class="btn btn-primary" data-action="plantilla" data-clave="pequeno">Usar plantilla &lt; 2.000 hab.</button>
+        </div>
+        <div class="tpl">
+          <div><span class="pill g">De 2.000 a 5.000 hab.</span>
+            <h4>Municipio medio-pequeño</h4>
+            <p>Secretaría-Intervención, técnico de gestión/subvenciones, administrativos por bloques, Policía Local, cultura/deporte y brigada de obras.</p>
+            <p class="meta" data-tpl-count="mediano"></p></div>
+          <button type="button" class="btn btn-primary" data-action="plantilla" data-clave="mediano">Usar plantilla 2.000–5.000 hab.</button>
+        </div>
+        <div class="tpl">
+          <div><span class="pill a">Mancomunidad / en red</span>
+            <h4>Mancomunidad o talento compartido</h4>
+            <p>Secretaría común, oficina técnica comarcal, contratación/fondos UE/DPD compartido, dinamización deportiva y parque de maquinaria.</p>
+            <p class="meta" data-tpl-count="mancomunidad"></p></div>
+          <button type="button" class="btn btn-primary" data-action="plantilla" data-clave="mancomunidad">Usar plantilla mancomunidad</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <div id="avisos-entidad" aria-live="polite"></div>
+
+  <div class="step-nav">
+    <span class="note">Puedes avanzar aunque falten datos.</span>
+    <button type="button" id="btn-continuar-puestos" class="btn btn-primary btn-lg" data-action="continuar-puestos">Continuar: puestos <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+</section>
+
+<!-- ======================= PASO 2 ======================= -->
+<section id="tab-puestos" class="tab-content no-print" aria-labelledby="h-puestos" hidden>
+  <div class="section-head">
+    <span class="kicker">Paso 2 de 3</span>
+    <h2 id="h-puestos" tabindex="-1">Puestos de trabajo y su valoración</h2>
+    <p>Crea cada puesto y puntúalo con los 5 factores. El importe anual se calcula solo: <strong>puntos × euros por punto</strong>.</p>
+  </div>
+
+  <p class="kpis-intro" id="kpis-intro">Resumen de tu RPT: cuántos puestos y personas incluye, de qué tipo son y cuánto cuesta al año el complemento específico. Se actualiza solo al añadir o cambiar puestos.</p>
+  <div class="kpis" aria-label="Resumen de la RPT" aria-describedby="kpis-intro">
+    <div class="kpi"><p class="k-label">Puestos</p><p class="k-value" id="kpi-puestos">0</p><p class="k-sub">tipos de puesto definidos</p></div>
+    <div class="kpi"><p class="k-label">Plazas <span class="tech">(dotaciones)</span></p><p class="k-value" id="kpi-dotaciones">0</p><p class="k-sub">personas en total</p></div>
+    <div class="kpi"><p class="k-label">Funcionarios / laborales</p><p class="k-value sm" id="kpi-naturaleza">0 Func. / 0 Lab.</p><p class="k-sub">plazas según tipo de personal (art. 92 LRBRL · art. 14 LFPE)</p></div>
+    <div class="kpi"><p class="k-label">Gasto anual en C. específico</p><p class="k-value green sm" id="kpi-masa-ce">0,00 €</p><p class="k-sub">suma de todas las plazas</p></div>
+    <div class="kpi"><p class="k-label">Polivalentes / en red</p><p class="k-value" id="kpi-innovacion">0</p><p class="k-sub">puestos con bloques o compartidos</p></div>
+  </div>
+
+  <div class="layout-2">
+    <div class="card">
+      <div class="list-head">
+        <div>
+          <h3>Puestos de la RPT</h3>
+          <p class="lead" style="margin:0">Edita, duplica o elimina cada puesto.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-light" data-action="nuevo-puesto"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Añadir puesto</button>
+      </div>
+      <div id="lista-puestos-container"></div>
+    </div>
+
+    <div class="card form-card" id="form-card">
+      <h3 id="form-puesto-titulo">Añadir un puesto</h3>
+      <div class="edit-banner" id="btn-cancelar-edicion-wrap" hidden>
+        <span>Estás editando un puesto existente.</span>
+        <button type="button" class="btn btn-sm btn-light" id="btn-cancelar-edicion" data-action="cancelar-edicion">Cancelar edición</button>
+      </div>
+      <form id="form-puesto" novalidate>
+        <input type="hidden" id="p-id">
+        <fieldset>
+          <legend>Identificación</legend>
+          <div class="grid" style="grid-template-columns:1fr 2fr">
+            <div class="field">
+              <div class="field-head"><label for="p-codigo">Código</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-cod">?</button></div>
+              <div class="help" id="h-p-cod" hidden><p>Identificador corto del puesto. Si lo dejas vacío se pone P-01, P-02…</p><p class="ej">Ejemplo: G-03.</p></div>
+              <input type="text" id="p-codigo" placeholder="Ej.: F-01" autocomplete="off" style="text-transform:uppercase">
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="p-denominacion">Nombre del puesto <span class="tech">(denominación)</span></label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-den">?</button></div>
+              <div class="help" id="h-p-den" hidden><p>Cómo se llama el puesto en la RPT.</p><p class="ej">Ejemplo: Administrativo/a Polivalente.</p></div>
+              <input type="text" id="p-denominacion" placeholder="Ej.: Administrativo/a Polivalente" autocomplete="off">
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <div class="field-head"><label for="p-naturaleza">Tipo de personal <span class="tech">(naturaleza)</span></label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-nat">?</button></div>
+            <div class="help" id="h-p-nat" hidden><p>Qué relación tiene con la entidad la persona que ocupa el puesto.</p><p><strong>Funcionario de carrera:</strong> plaza de funcionario de la propia entidad. <strong>Habilitación nacional:</strong> Secretaría, Intervención o Tesorería (al elegirlo se ajustan grupo A1, nivel 26 y concurso unitario). <strong>Laboral:</strong> contrato laboral. <strong>Compartido:</strong> puesto en red que presta servicio a varios municipios (p. ej. a través de una mancomunidad).</p><p class="ej">Ejemplo: un auxiliar administrativo suele ser funcionario de carrera; un monitor deportivo, personal laboral.</p></div>
+            <select id="p-naturaleza">
+              <option value="Funcionario">Funcionario de carrera (F)</option>
+              <option value="Funcionario HN">Funcionario de habilitación nacional (FHN)</option>
+              <option value="Personal Laboral">Personal laboral (L)</option>
+              <option value="Compartido Mancomunidad">Compartido en red / mancomunidad</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Clasificación</legend>
+          <div class="grid grid-3">
+            <div class="field">
+              <div class="field-head"><label for="p-dotaciones">Plazas <span class="tech">(dotaciones)</span></label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-dot">?</button></div>
+              <div class="help" id="h-p-dot" hidden><p>Cuántas personas ocupan este mismo puesto. El gasto total se multiplica por este número.</p><p class="ej">Ejemplo: 6 si hay 6 agentes de Policía Local; 1 para la Secretaría.</p></div>
+              <input type="number" id="p-dotaciones" min="1" value="1" inputmode="numeric">
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="p-grupo">Grupo</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-gr">?</button></div>
+              <div class="help" id="h-p-gr" hidden><p>Grupo o subgrupo según la titulación exigida (art. 76 TREBEP): <strong>A1/A2</strong> grado universitario; <strong>B</strong> técnico superior; <strong>C1</strong> bachiller o técnico; <strong>C2</strong> ESO; <strong>AP</strong> agrupaciones profesionales (sin titulación específica).</p><p class="ej">Ejemplo: Secretaría-Intervención A1; administrativo C1; auxiliar C2; operario AP.</p></div>
+              <select id="p-grupo">
+                <option value="A1">A1</option><option value="A2">A2</option><option value="B">B</option>
+                <option value="C1" selected>C1</option><option value="C2">C2</option><option value="AP">AP</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="p-nivel">Nivel <span class="tech">(C. destino)</span></label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-niv">?</button></div>
+              <div class="help" id="h-p-niv" hidden><p>Nivel de complemento de destino (de 1 a 30): cuanto más alto, más jerarquía y responsabilidad tiene el puesto. El importe de cada nivel no lo decides tú: lo fija cada año la Ley de Presupuestos Generales del Estado.</p><p class="ej">Ejemplo: Secretaría-Intervención 26; administrativo 18–20; operario 14.</p></div>
+              <input type="number" id="p-nivel" min="1" max="30" value="18" inputmode="numeric">
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <div class="field-head"><label for="p-provision">Forma de provisión <span class="tech">(cómo se cubre)</span></label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-prov">?</button></div>
+            <div class="help" id="h-p-prov" hidden><p>Procedimiento para elegir a quién ocupa el puesto cuando queda libre: <strong>concurso</strong> (se puntúan méritos), <strong>concurso específico</strong> (méritos + memoria/entrevista), <strong>libre designación</strong> (puestos de confianza) o <strong>concurso unitario</strong> (habilitación nacional).</p><p class="ej">Ejemplo: la mayoría de puestos se cubren por concurso; la Secretaría-Intervención, por concurso unitario.</p></div>
+            <select id="p-provision">
+              <option value="Concurso (C)">Concurso (C)</option>
+              <option value="Concurso Específico (CE)">Concurso específico (CE)</option>
+              <option value="Libre Designación (LD)">Libre designación (LD)</option>
+              <option value="Concurso Unitario/Autonómico">Concurso unitario (FHN)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <div class="field-head"><label for="p-escala">Escala / subescala / categoría</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-esc">?</button></div>
+            <div class="help" id="h-p-esc" hidden><p>En qué «familia» de puestos encaja: para funcionarios, la escala y subescala (Administración General o Especial); para personal laboral, su categoría profesional.</p><p class="ej">Ejemplo: Administración General, Subescala Administrativa.</p></div>
+            <input type="text" id="p-escala" placeholder="Ej.: Admón. General, Subescala Administrativa" autocomplete="off">
+          </div>
+          <div class="field" style="margin-top:12px">
+            <div class="field-head"><label for="p-requisitos">Requisitos y titulación</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-req">?</button></div>
+            <div class="help" id="h-p-req" hidden><p>Titulación y otros requisitos para ocupar el puesto. Aparece en el Anexo I.</p><p class="ej">Ejemplo: Título de Bachiller o Técnico. Permiso B.</p></div>
+            <input type="text" id="p-requisitos" placeholder="Ej.: Título de Bachiller o Técnico. Permiso B." autocomplete="off">
+          </div>
+        </fieldset>
+
+        <fieldset class="fs-poli">
+          <legend>Funciones y polivalencia</legend>
+          <div class="field-head">
+            <label class="check"><input type="checkbox" id="p-es-polivalente" checked> Puesto polivalente <span class="tech">(modular)</span></label>
+            <button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-pol">¿Qué es esto?</button>
+          </div>
+          <div class="help" id="h-p-pol" hidden><p>Un puesto polivalente agrupa varios <strong>bloques de tareas</strong> (por ejemplo, padrón y contabilidad), algo habitual en municipios pequeños. Al marcar bloques se rellenan las funciones automáticamente (sustituye el texto que haya).</p></div>
+          <div class="bloques" role="group" aria-label="Bloques de polivalencia">
+            <label><input type="checkbox" name="bloque-pol" value="Padrón, Registro y Atención Ciudadana"><span>Padrón, registro y atención</span></label>
+            <label><input type="checkbox" name="bloque-pol" value="Contabilidad, Recaudación y Subvenciones"><span>Contabilidad y subvenciones</span></label>
+            <label><input type="checkbox" name="bloque-pol" value="Mantenimiento Urbano, Obras y Servicios Múltiples"><span>Obras y servicios</span></label>
+            <label><input type="checkbox" name="bloque-pol" value="Coordinación Comarcal, Cultura, Deporte y Eventos"><span>Red comarcal, cultura y deporte</span></label>
+          </div>
+          <div class="field">
+            <div class="field-head"><label for="p-funciones">Funciones del puesto</label><button type="button" class="help-btn" aria-expanded="false" aria-controls="h-p-fun">?</button></div>
+            <div class="help" id="h-p-fun" hidden><p>Qué hace la persona en su día a día, en una o dos frases. Aparece en la ficha del puesto (Anexo II). Si marcas bloques arriba, se rellena solo.</p><p class="ej">Ejemplo: Atención al público, gestión del padrón y registro de entrada y salida.</p></div>
+            <textarea id="p-funciones" rows="3" placeholder="Funciones y bloques asignados al puesto…"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="vpt">
+          <legend>Puntos por cada factor <span class="tech">(VPT)</span></legend>
+          <p class="vpt-intro">Puntúa de 0 a 200 cada aspecto del puesto: cuanto más exige, más puntos. La suma de los 5 × euros por punto da el complemento específico anual.</p>
+          <div class="vpt-total" aria-live="polite">
+            <span>Total: <span class="pts"><span id="vpt-total-pts">450</span> puntos</span></span>
+            <span><span class="big" id="vpt-total-euros">6.525,00 €</span> al año</span>
+          </div>
+          <div id="vpt-factores"></div>
+        </fieldset>
+
+        <button type="submit" id="btn-submit-puesto" class="btn btn-primary btn-lg" style="width:100%">Añadir puesto a la lista</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="avisos-puestos" aria-live="polite"></div>
+
+  <div class="step-nav">
+    <button type="button" class="btn btn-light btn-lg" data-action="ir" data-tab="tab-entidad"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg> Atrás</button>
+    <span class="spacer"></span>
+    <button type="button" id="btn-continuar-bop-bottom" class="btn btn-primary btn-lg" data-action="continuar-bop">Continuar: documento BOP <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+</section>
+
+<!-- ======================= PASO 3 ======================= -->
+<section id="tab-bop" class="tab-content" aria-labelledby="h-bop" hidden>
+  <div class="no-print">
+    <div class="section-head">
+      <span class="kicker">Paso 3 de 3</span>
+      <h2 id="h-bop" tabindex="-1">Documento para el Boletín Oficial de la Provincia</h2>
+      <p>Se genera con los datos actuales: anuncio, <strong>Anexo I</strong> (tabla de puestos con totales) y <strong>Anexo II</strong> (ficha de cada puesto). Descárgalo en Word para el expediente o imprímelo / guárdalo en PDF.</p>
+    </div>
+
+    <div class="card">
+      <div class="doc-tools">
+        <button type="button" class="btn btn-green" data-action="word"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg>Descargar Word (.doc)</button>
+        <button type="button" class="btn btn-primary" data-action="imprimir"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>Imprimir o guardar PDF</button>
+        <button type="button" class="btn btn-light" data-action="exportar-json"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Guardar copia de trabajo (.json)</button>
+      </div>
+      <p class="lead" style="margin:10px 0 0;font-size:.85rem">Para el PDF, elige «Guardar como PDF» en la ventana de impresión. Sale en A4 apaisado y solo con el documento.</p>
+    </div>
+
+    <details class="fold" id="fold-edicto">
+      <summary>Editar el texto del anuncio <span class="opt">· opcional, para ajustes puntuales</span></summary>
+      <div class="fold-body">
+        <p style="margin-top:0;font-size:.92rem">Activa la edición y haz clic en el título, el texto o el régimen de recursos del documento para cambiarlos. Los anexos no se editan aquí: cambia los puestos en el paso 2.</p>
+        <label class="check"><input type="checkbox" id="chk-editar-edicto"> Permitir editar el texto del anuncio</label>
+        <p id="edicto-estado" style="font-size:.88rem;color:var(--muted);margin:10px 0"></p>
+        <button type="button" class="btn btn-sm btn-light" data-action="regenerar-edicto">Volver a generar el texto desde los datos</button>
+      </div>
+    </details>
+
+    <div id="avisos-bop" aria-live="polite"></div>
+  </div>
+
+  <div class="print-wrap">
+    <div id="print-area" class="bop-paper"></div>
+  </div>
+
+  <div class="step-nav no-print">
+    <button type="button" class="btn btn-light btn-lg" data-action="ir" data-tab="tab-puestos"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg> Atrás</button>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-light btn-lg" data-action="ir" data-tab="tab-guia">¿Dudas? Ver la guía de uso</button>
+  </div>
+</section>
+
+<!-- ======================= GUÍA ======================= -->
+<section id="tab-guia" class="tab-content no-print" aria-labelledby="h-guia" hidden>
+  <div class="section-head">
+    <span class="kicker">Ayuda</span>
+    <h2 id="h-guia" tabindex="-1">Guía de uso</h2>
+    <p>Qué hace esta herramienta, para quién es y cómo sacarle partido sin ser especialista en recursos humanos.</p>
+  </div>
+  <div class="guide">
+    <nav class="toc" aria-label="Índice de la guía">
+      <h3>En esta guía</h3>
+      <ol>
+        <li><a href="#g-problema">Qué problema resuelve</a></li>
+        <li><a href="#g-quien">Para quién es</a></li>
+        <li><a href="#g-pasos">Paso a paso con Guareña</a></li>
+        <li><a href="#g-export">Para qué sirve cada descarga</a></li>
+        <li><a href="#g-glosario">Glosario</a></li>
+        <li><a href="#g-faq">Preguntas frecuentes</a></li>
+        <li><a href="#g-consejos">Consejos</a></li>
+        <li><a href="#g-legal">Aviso legal</a></li>
+      </ol>
+      <p style="margin:12px 0 0"><button type="button" class="btn btn-sm btn-primary" data-action="ir" data-tab="tab-entidad">Ir al paso 1</button></p>
+    </nav>
+    <div>
+      <article class="card" id="g-problema">
+        <h3>Qué problema resuelve</h3>
+        <ul>
+          <li><strong>RPT rígidas y caras de elaborar.</strong> Muchos municipios pequeños no tienen departamento de recursos humanos y dependen de consultoras externas para hacer o actualizar su Relación de Puestos de Trabajo. Aquí se puede preparar un borrador completo en una mañana.</li>
+          <li><strong>El salto entre aprobar la RPT y publicarla.</strong> Tras el Pleno hay que redactar el anuncio y los anexos con formato de Boletín Oficial de la Provincia. La herramienta genera ese documento automáticamente, con la base legal y el régimen de recursos.</li>
+          <li><strong>Puestos polivalentes y compartidos.</strong> En los municipios pequeños una misma persona lleva padrón, registro y contabilidad, o un técnico da servicio a varios pueblos a través de la mancomunidad. La herramienta permite describir esos <em>bloques de funciones</em> y los puestos en red.</li>
+          <li><strong>Valoración objetiva y transparente.</strong> El complemento específico se calcula con 5 factores puntuados de 0 a 200 y un valor del punto común. Cualquiera puede ver de dónde sale cada importe, lo que facilita la negociación en la Mesa.</li>
+        </ul>
+      </article>
+
+      <article class="card" id="g-quien">
+        <h3>Para quién es</h3>
+        <ul>
+          <li>Secretarías-Intervenciones de ayuntamientos pequeños y medianos.</li>
+          <li>Personal de recursos humanos de ayuntamientos y mancomunidades.</li>
+          <li>Representantes sindicales en la Mesa General de Negociación, para entender y contrastar la valoración.</li>
+          <li>Estudiantes y docentes de gestión pública y derecho administrativo.</li>
+        </ul>
+      </article>
+
+      <article class="card" id="g-pasos">
+        <h3>Paso a paso con el ejemplo de Guareña</h3>
+        <p>Guareña (Badajoz) tiene unos 6.665 habitantes, incluye el núcleo de Torrefresneda y pertenece a la Mancomunidad Integral de Municipios Guadiana. Es el caso práctico de la herramienta.</p>
+        <p><button type="button" class="btn btn-green" data-action="guarena"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Cargar el ejemplo de Guareña</button></p>
+        <h4>Paso 1 · Datos del Ayuntamiento</h4>
+        <ol>
+          <li>Pulsa <strong>«Empezar con el ejemplo de Guareña»</strong>. Se rellenan nombre, comarca, habitantes, fechas y el valor del punto (15 €).</li>
+          <li>Revisa las fechas de la Mesa de Negociación y del Pleno. Si no las tienes, déjalas vacías.</li>
+          <li>Abre «Datos de firma y expediente» para poner los nombres de quienes firman.</li>
+          <li>Pulsa <strong>Continuar</strong>.</li>
+        </ol>
+        <h4>Paso 2 · Puestos y valoración</h4>
+        <ol>
+          <li>Verás los 6 puestos de Guareña (Secretaría-Intervención, Técnico de Gestión, Administrativos, Policía Local, Cultura y Deporte y Operarios) y el resumen: plazas, gasto anual y puestos polivalentes.</li>
+          <li>Pulsa <strong>Editar</strong> en un puesto: sus datos pasan al formulario. Mueve los deslizadores de los 5 factores y observa cómo cambian los puntos y los euros al momento.</li>
+          <li>Pulsa <strong>Guardar cambios</strong>. Usa <strong>Duplicar</strong> para crear un puesto parecido o <strong>Añadir puesto</strong> para uno nuevo.</li>
+          <li>Pulsa <strong>Continuar</strong>.</li>
+        </ol>
+        <h4>Paso 3 · Documento para el BOP</h4>
+        <ol>
+          <li>Revisa el anuncio, el Anexo I (tabla con totales) y el Anexo II (fichas con el desglose de puntos).</li>
+          <li>Si necesitas retocar el texto, abre «Editar el texto del anuncio».</li>
+          <li>Descarga el <strong>Word</strong> para el expediente o pulsa <strong>Imprimir o guardar PDF</strong>.</li>
+          <li>Guarda una <strong>copia de trabajo (.json)</strong> para poder seguir otro día o en otro ordenador.</li>
+        </ol>
+      </article>
+
+      <article class="card" id="g-export">
+        <h3>Para qué sirve cada descarga</h3>
+        <div class="table-scroll">
+        <table class="export-table">
+          <thead><tr><th scope="col">Descarga</th><th scope="col">Para qué sirve</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Copia de trabajo (.json)</strong></td><td>Guarda todos tus datos (entidad, puestos y texto del anuncio) en un archivo. Sirve para seguir otro día, pasarlo a otro ordenador o compartirlo con un compañero. Se abre con «Abrir copia (.json)». También abre los archivos del prototipo original.</td></tr>
+            <tr><td><strong>Word (.doc)</strong></td><td>Borrador editable en Word o LibreOffice para incorporarlo al expediente y hacer los últimos ajustes de formato.</td></tr>
+            <tr><td><strong>PDF / Imprimir</strong></td><td>Versión final, limpia y en A4 apaisado, para firma o para remitir al Boletín. En la ventana de impresión elige «Guardar como PDF».</td></tr>
+            <tr><td><strong>Descargar para usar sin conexión</strong></td><td>Descarga esta misma herramienta como un único archivo. Ábrelo con doble clic y funciona sin internet.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </article>
+
+      <article class="card" id="g-glosario">
+        <h3>Glosario</h3>
+        <dl class="gloss">
+          <dt>RPT · Relación de Puestos de Trabajo</dt>
+          <dd>Instrumento que ordena todos los puestos de una entidad: denominación, grupo, retribuciones complementarias, forma de provisión y requisitos (art. 74 TREBEP y art. 90.2 LRBRL).</dd>
+          <dt>VPT · Valoración de Puestos de Trabajo</dt>
+          <dd>Método para puntuar objetivamente cada puesto. Aquí se usan 5 factores de 0 a 200 puntos; la suma determina el complemento específico.</dd>
+          <dt>Complemento específico</dt>
+          <dd>Retribución que remunera las condiciones particulares del puesto (dificultad técnica, responsabilidad, dedicación, penosidad…). En esta herramienta: puntos × valor del punto, en euros al año.</dd>
+          <dt>Complemento de destino / nivel</dt>
+          <dd>Retribución ligada al nivel del puesto (del 1 al 30). Su cuantía la fija cada año la Ley de Presupuestos Generales del Estado.</dd>
+          <dt>Polivalencia / puesto modular</dt>
+          <dd>Puesto que reúne varios bloques de funciones (p. ej. padrón + contabilidad). Es habitual en municipios con poca plantilla.</dd>
+          <dt>Puesto compartido / en red</dt>
+          <dd>Puesto que presta servicio a varios municipios, normalmente a través de una mancomunidad o agrupación.</dd>
+          <dt>Dotación</dt>
+          <dd>Número de plazas iguales de un mismo puesto (p. ej. 6 agentes de Policía Local = 6 dotaciones).</dd>
+          <dt>Forma de provisión</dt>
+          <dd>Procedimiento para cubrir el puesto: concurso, concurso específico, libre designación o concurso unitario (habilitación nacional).</dd>
+          <dt>Anexo I</dt>
+          <dd>Tabla de la RPT con todos los puestos, sus datos y los totales.</dd>
+          <dt>Anexo II</dt>
+          <dd>Fichas de cada puesto con el desglose de los 5 factores de valoración y sus bloques de funciones.</dd>
+          <dt>BOP</dt>
+          <dd>Boletín Oficial de la Provincia (de Badajoz, editado por la Diputación), donde se publica la RPT.</dd>
+          <dt>Mesa General de Negociación</dt>
+          <dd>Órgano donde la entidad y la representación sindical negocian las condiciones de trabajo, incluida la RPT, antes de aprobarla.</dd>
+          <dt>Habilitación nacional</dt>
+          <dd>Funcionarios de Administración Local con habilitación de carácter nacional: Secretaría, Intervención y Tesorería (art. 92 bis LRBRL).</dd>
+        </dl>
+      </article>
+
+      <article class="card faq" id="g-faq">
+        <h3>Preguntas frecuentes</h3>
+        <details><summary>¿Dónde se guardan mis datos?</summary><p>Solo en este navegador y en este ordenador (almacenamiento local). No se envían a ningún servidor. Si borras los datos del navegador, cambias de equipo o abres la herramienta desde otra dirección (por ejemplo, el archivo descargado en vez de la web), no los verás: usa «Guardar copia (.json)» para llevarlos contigo.</p></details>
+        <details><summary>¿El documento es válido jurídicamente?</summary><p>No por sí solo. Es un <strong>borrador de apoyo</strong>: la RPT debe negociarse, informarse por Secretaría-Intervención y aprobarse por el Pleno. Revisa siempre el texto legal y las cifras antes de publicarlo.</p></details>
+        <details><summary>¿Funciona sin internet?</summary><p>Sí. Pulsa «Descargar para usar sin conexión» y abre el archivo con doble clic. No necesita conexión ni instalar nada.</p></details>
+        <details><summary>¿Cómo cambio el valor del punto?</summary><p>En el paso 1, campo «Euros por punto». Todos los importes (lista de puestos, resumen, Anexo I y Anexo II) se recalculan al instante.</p></details>
+        <details><summary>¿Puedo avanzar si me faltan datos?</summary><p>Sí. Nada te bloquea: verás avisos amarillos con lo que falta, y el documento mostrará marcas como «[fecha pendiente]» para que no se te olvide completarlo.</p></details>
+        <details><summary>He editado el texto del anuncio y luego cambié las fechas. ¿Se actualiza?</summary><p>Mientras no edites el texto, se actualiza solo. Si lo editaste a mano, se respeta tu versión; pulsa «Volver a generar el texto desde los datos» para recuperar el texto automático con los datos nuevos.</p></details>
+        <details><summary>¿Puedo abrir los archivos .json del prototipo anterior?</summary><p>Sí, el formato es el mismo. Usa «Abrir copia (.json)».</p></details>
+        <details><summary>¿Cómo vuelvo a ver la introducción?</summary><p>Pulsa «¿Cómo funciona?» en la parte superior.</p></details>
+      </article>
+
+      <article class="card" id="g-consejos">
+        <h3>Consejos</h3>
+        <ul>
+          <li>Empieza con el ejemplo de Guareña o con la plantilla de tu tramo de población y adáptala: es más rápido que partir de cero.</li>
+          <li>Guarda una copia .json antes de cambios grandes y después de cada sesión de trabajo.</li>
+          <li>Usa «Duplicar» para crear puestos parecidos (por ejemplo, dos administrativos con distintos bloques).</li>
+          <li>Compara los puntos entre puestos: la valoración debe ser coherente (un auxiliar no debería superar a un técnico en responsabilidad).</li>
+          <li>Ajusta el valor del punto al final, cuando conozcas el presupuesto disponible: el resumen te muestra el gasto anual total.</li>
+          <li>Lleva el Anexo II a la Mesa de Negociación: explica de dónde sale cada importe.</li>
+        </ul>
+      </article>
+
+      <article class="legal" id="g-legal">
+        <strong>Aviso legal.</strong> Herramienta de apoyo que genera un borrador. No sustituye el informe jurídico de Secretaría-Intervención ni la negociación y aprobación por los órganos competentes. Los textos legales y las cuantías deben revisarse antes de su publicación.
+      </article>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="app-footer no-print">
+  <div class="wrap">
+    <p><strong>RPT Express-Modular</strong> · Normativa básica estatal y Ley 13/2015 de Función Pública de Extremadura · Formato BOP Badajoz.</p>
+    <p>Borrador de apoyo: no sustituye el informe jurídico. Tus datos solo se guardan en este navegador.</p>
+  </div>
+</footer>
+
+<!-- Diálogo de confirmación -->
+<dialog id="dlg-confirm" aria-labelledby="dlg-confirm-title" aria-describedby="dlg-confirm-msg">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h2 id="dlg-confirm-title">¿Seguro?</h2>
+      <p id="dlg-confirm-msg"></p>
+    </div>
+    <div class="dlg-actions">
+      <button type="submit" value="cancel" class="btn btn-light" id="dlg-confirm-cancel">Cancelar</button>
+      <button type="submit" value="ok" class="btn btn-primary" id="dlg-confirm-ok">Continuar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Introducción primera visita -->
+<dialog id="dlg-intro" aria-labelledby="dlg-intro-title">
+  <div class="dlg-body">
+    <h2 id="dlg-intro-title">Cómo funciona en 3 pasos</h2>
+    <p>Esta herramienta te ayuda a preparar la <strong>Relación de Puestos de Trabajo (RPT)</strong> de un ayuntamiento o mancomunidad de la provincia de Badajoz y el documento para publicarla en el BOP.</p>
+    <ol class="intro-steps">
+      <li><span class="num">1</span><div><strong>Datos del Ayuntamiento</strong><span>Nombre, fechas de aprobación y cuántos euros vale cada punto.</span></div></li>
+      <li><span class="num">2</span><div><strong>Puestos y valoración</strong><span>Crea cada puesto y dale puntos en 5 factores. El importe se calcula solo.</span></div></li>
+      <li><span class="num">3</span><div><strong>Documento para el BOP</strong><span>Anuncio, Anexo I y Anexo II listos para Word o PDF.</span></div></li>
+    </ol>
+    <p style="font-size:.9rem;color:var(--muted)">Nada te bloquea: puedes avanzar y volver cuando quieras. Tus datos se guardan solos en este navegador.</p>
+  </div>
+  <div class="dlg-actions">
+    <button type="button" class="btn btn-light" data-action="intro-cerrar">Cerrar y empezar</button>
+    <button type="button" class="btn btn-green" data-action="intro-guarena"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Empezar con el ejemplo de Guareña</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+// Copia limpia del documento (antes de cualquier cambio) para "Descargar para usar sin conexión".
+const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+const STORAGE_KEY = 'rpt_badajoz_express_v2';
+const INTRO_KEY = 'rpt_badajoz_express_intro_visto';
+const VP_DEFECTO = 14.50;
+
+function entidadVacia() {
+    return {
+        tipo: 'Ayuntamiento', nombre: '', comarca: 'Provincia de Badajoz', habitantes: 0, ejercicio: 2026,
+        valorPunto: 14.50, fechaMesa: '', fechaPleno: '', tipoAcuerdo: 'aprobación definitiva',
+        alcalde: '', secretario: '', expediente: ''
+    };
+}
+
+let appState = { entidad: entidadVacia(), puestos: [], edictoPersonalizado: null };
+let edicionEdictoActiva = false;
+let pestanaActual = 'tab-entidad';
+
+const PLANTILLAS = {
+            pequeno: {
+                entidad: { tipo: 'Ayuntamiento', nombre: 'Municipio de Ejemplo (<2.000 hab.)', comarca: 'Provincia de Badajoz', habitantes: 1650 },
+                puestos: [
+                    {
+                        id: 'pq1', codigo: 'F-01', denominacion: 'Secretario/a - Interventor/a', dotaciones: 1,
+                        naturaleza: 'Funcionario HN', grupo: 'A1', nivel: 26, provision: 'Concurso Unitario/Autonómico',
+                        escala: 'Habilitación de Carácter Nacional - Secretaría-Intervención',
+                        requisitos: 'Titulación Universitaria exigida (Art. 92 bis LRBRL).',
+                        esPolivalente: true,
+                        funciones: 'Fe pública, asesoramiento legal preceptivo, control y fiscalización interna, contabilidad y tesorería.',
+                        f1: 190, f2: 150, f3: 200, f4: 110, f5: 190
+                    },
+                    {
+                        id: 'pq2', codigo: 'F-02', denominacion: 'Administrativo/a Polivalente de Gestión Integral', dotaciones: 2,
+                        naturaleza: 'Funcionario', grupo: 'C1', nivel: 20, provision: 'Concurso (C)',
+                        escala: 'Administración General - Subescala Administrativa',
+                        requisitos: 'Título de Bachiller o Técnico.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Padrón, Registro y Atención Ciudadana; Contabilidad, Recaudación y Subvenciones.',
+                        f1: 110, f2: 160, f3: 120, f4: 100, f5: 130
+                    },
+                    {
+                        id: 'pq3', codigo: 'F-03', denominacion: 'Auxiliar Administrativo/a de Atención y Registro', dotaciones: 1,
+                        naturaleza: 'Funcionario', grupo: 'C2', nivel: 16, provision: 'Concurso (C)',
+                        escala: 'Administración General - Subescala Auxiliar',
+                        requisitos: 'Graduado en ESO.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Padrón, Registro y Atención Ciudadana; apoyo administrativo general.',
+                        f1: 80, f2: 130, f3: 80, f4: 110, f5: 90
+                    },
+                    {
+                        id: 'pq4', codigo: 'L-01', denominacion: 'Encargado/a de Obras y Servicios Múltiples', dotaciones: 1,
+                        naturaleza: 'Personal Laboral', grupo: 'C2', nivel: 16, provision: 'Concurso (C)',
+                        escala: 'Personal Laboral - Oficial 1ª Oficios Varios',
+                        requisitos: 'Graduado ESO o equivalente. Permiso conducir B.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Mantenimiento Urbano, Obras y Servicios Múltiples; cobertura de averías y avisos.',
+                        f1: 80, f2: 150, f3: 100, f4: 150, f5: 130
+                    },
+                    {
+                        id: 'pq5', codigo: 'L-02', denominacion: 'Operario/a Polivalente de Servicios Municipales', dotaciones: 2,
+                        naturaleza: 'Personal Laboral', grupo: 'AP', nivel: 14, provision: 'Concurso (C)',
+                        escala: 'Personal Laboral - Operario Servicios Varios',
+                        requisitos: 'Certificado de Escolaridad. Permiso conducir B.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Mantenimiento Urbano, Obras y Servicios Múltiples; Coordinación Comarcal, Cultura, Deporte y Eventos.',
+                        f1: 50, f2: 140, f3: 60, f4: 140, f5: 80
+                    }
+                ]
+            },
+            mediano: {
+                entidad: { tipo: 'Ayuntamiento', nombre: 'Municipio de Ejemplo (2.000-5.000 hab.)', comarca: 'Provincia de Badajoz', habitantes: 3850 },
+                puestos: [
+                    {
+                        id: 'md1', codigo: 'F-01', denominacion: 'Secretario/a - Interventor/a', dotaciones: 1,
+                        naturaleza: 'Funcionario HN', grupo: 'A1', nivel: 26, provision: 'Concurso Unitario/Autonómico',
+                        escala: 'Habilitación de Carácter Nacional',
+                        requisitos: 'Titulación Universitaria exigida (Art. 92 bis LRBRL).',
+                        esPolivalente: false,
+                        funciones: 'Fe pública, asesoramiento legal y control interno económico-presupuestario.',
+                        f1: 200, f2: 140, f3: 200, f4: 110, f5: 200
+                    },
+                    {
+                        id: 'md2', codigo: 'F-02', denominacion: 'Técnico/a de Gestión Económica, Contratación y Subvenciones', dotaciones: 1,
+                        naturaleza: 'Funcionario', grupo: 'A2', nivel: 22, provision: 'Concurso Específico (CE)',
+                        escala: 'Administración General - Subescala Gestión',
+                        requisitos: 'Grado o Diplomatura universitaria adecuada.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Contabilidad, Recaudación y Subvenciones; tramitación de expedientes y contratación.',
+                        f1: 160, f2: 150, f3: 150, f4: 80, f5: 150
+                    },
+                    {
+                        id: 'md3', codigo: 'F-03', denominacion: 'Administrativo/a Polivalente (Secretaría, Padrón y Gestión)', dotaciones: 3,
+                        naturaleza: 'Funcionario', grupo: 'C1', nivel: 19, provision: 'Concurso (C)',
+                        escala: 'Administración General - Subescala Administrativa',
+                        requisitos: 'Título de Bachiller o Técnico.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Padrón, Registro y Atención Ciudadana; Contabilidad, Recaudación y Subvenciones.',
+                        f1: 110, f2: 160, f3: 120, f4: 100, f5: 120
+                    },
+                    {
+                        id: 'md4', codigo: 'F-04', denominacion: 'Agente de la Policía Local', dotaciones: 4,
+                        naturaleza: 'Funcionario', grupo: 'C1', nivel: 18, provision: 'Concurso (C)',
+                        escala: 'Administración Especial - Policía Local',
+                        requisitos: 'Bachiller/Técnico y formación selectiva correspondiente.',
+                        esPolivalente: true,
+                        funciones: 'Seguridad ciudadana, tráfico, policía administrativa y turnos/festivos.',
+                        f1: 110, f2: 120, f3: 140, f4: 180, f5: 130
+                    },
+                    {
+                        id: 'md5', codigo: 'L-01', denominacion: 'Dinamizador/a Cultural, Deportivo y de Juventud', dotaciones: 1,
+                        naturaleza: 'Personal Laboral', grupo: 'C1', nivel: 18, provision: 'Concurso (C)',
+                        escala: 'Personal Laboral - Técnico Sociocultural y Deportivo',
+                        requisitos: 'Bachiller o Técnico Superior correspondiente.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Coordinación Comarcal, Cultura, Deporte y Eventos.',
+                        f1: 100, f2: 150, f3: 90, f4: 130, f5: 130
+                    },
+                    {
+                        id: 'md6', codigo: 'L-02', denominacion: 'Operario/a Polivalente de Obras y Servicios Múltiples', dotaciones: 5,
+                        naturaleza: 'Personal Laboral', grupo: 'AP', nivel: 14, provision: 'Concurso (C)',
+                        escala: 'Personal Laboral - Operario / Peón Servicios Múltiples',
+                        requisitos: 'Certificado de Escolaridad. Permiso conducir B.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Mantenimiento Urbano, Obras y Servicios Múltiples; Coordinación Comarcal, Cultura, Deporte y Eventos.',
+                        f1: 60, f2: 150, f3: 80, f4: 140, f5: 90
+                    }
+                ]
+            },
+            mancomunidad: {
+                entidad: { tipo: 'Mancomunidad Integral de Municipios', nombre: 'Mancomunidad de Ejemplo', comarca: 'Provincia de Badajoz', habitantes: 14200 },
+                puestos: [
+                    {
+                        id: 'mc1', codigo: 'MC-01', denominacion: 'Secretario/a - Interventor/a Comarcal', dotaciones: 1,
+                        naturaleza: 'Funcionario HN', grupo: 'A1', nivel: 26, provision: 'Concurso Unitario/Autonómico',
+                        escala: 'Habilitación de Carácter Nacional',
+                        requisitos: 'Titulación Universitaria exigida (Art. 92 bis LRBRL).',
+                        esPolivalente: true,
+                        funciones: 'Fe pública, asesoramiento jurídico y fiscalización de la Mancomunidad.',
+                        f1: 200, f2: 150, f3: 200, f4: 100, f5: 190
+                    },
+                    {
+                        id: 'mc2', codigo: 'MC-02', denominacion: 'Técnico/a Compartido de Contratación, Fondos y DPD', dotaciones: 1,
+                        naturaleza: 'Compartido Mancomunidad', grupo: 'A1', nivel: 24, provision: 'Concurso Específico (CE)',
+                        escala: 'Administración General - Subescala Técnica',
+                        requisitos: 'Grado/Licenciatura universitaria y formación en gestión pública/protección de datos.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Contabilidad, Recaudación y Subvenciones; Coordinación Comarcal, Cultura, Deporte y Eventos.',
+                        f1: 180, f2: 170, f3: 160, f4: 90, f5: 170
+                    },
+                    {
+                        id: 'mc3', codigo: 'MC-03', denominacion: 'Técnico/a de Oficina Técnica y Obras Compartidas', dotaciones: 2,
+                        naturaleza: 'Compartido Mancomunidad', grupo: 'A2', nivel: 23, provision: 'Concurso Específico (CE)',
+                        escala: 'Administración Especial - Subescala Técnica',
+                        requisitos: 'Titulación técnica habilitante. Permiso conducir B.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Mantenimiento Urbano, Obras y Servicios Múltiples; Coordinación Comarcal, Cultura, Deporte y Eventos.',
+                        f1: 170, f2: 160, f3: 160, f4: 110, f5: 160
+                    },
+                    {
+                        id: 'mc4', codigo: 'MC-04', denominacion: 'Dinamizador/a Deportivo y Sociocultural en Red', dotaciones: 3,
+                        naturaleza: 'Personal Laboral', grupo: 'C1', nivel: 18, provision: 'Concurso (C)',
+                        escala: 'Personal Laboral - Técnico Deportivo/Sociocultural',
+                        requisitos: 'Bachiller o Técnico Superior correspondiente. Permiso conducir B.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Coordinación Comarcal, Cultura, Deporte y Eventos.',
+                        f1: 100, f2: 150, f3: 90, f4: 140, f5: 140
+                    },
+                    {
+                        id: 'mc5', codigo: 'MC-05', denominacion: 'Oficial/a de Maquinaria y Servicios Comarcales', dotaciones: 3,
+                        naturaleza: 'Compartido Mancomunidad', grupo: 'C2', nivel: 16, provision: 'Concurso (C)',
+                        escala: 'Personal Laboral - Oficial Maquinaria / Servicios',
+                        requisitos: 'Graduado ESO. Permiso conducir correspondiente.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Mantenimiento Urbano, Obras y Servicios Múltiples; Coordinación Comarcal, Cultura, Deporte y Eventos.',
+                        f1: 90, f2: 150, f3: 110, f4: 160, f5: 130
+                    }
+                ]
+            },
+            guarena: {
+                entidad: {
+                    tipo: 'Ayuntamiento',
+                    nombre: 'Guareña',
+                    comarca: 'Vegas Altas · Mancomunidad Integral Guadiana (Badajoz)',
+                    habitantes: 6665,
+                    ejercicio: 2026,
+                    valorPunto: 15.00,
+                    fechaMesa: '2026-10-20',
+                    fechaPleno: '2026-11-12',
+                    tipoAcuerdo: 'aprobación definitiva',
+                    alcalde: 'D./Dña. [Alcalde/sa de Guareña]',
+                    secretario: 'D./Dña. [Secretario/a-Interventor/a]',
+                    expediente: 'EXP-2026/RPT-GUARENA-01'
+                },
+                puestos: [
+                    {
+                        id: 'g1', codigo: 'G-01', denominacion: 'Secretario/a - Interventor/a', dotaciones: 1,
+                        naturaleza: 'Funcionario HN', grupo: 'A1', nivel: 26, provision: 'Concurso Unitario/Autonómico',
+                        escala: 'Habilitación de Carácter Nacional - Secretaría-Intervención',
+                        requisitos: 'Titulación Universitaria exigida (Art. 92 bis LRBRL).',
+                        esPolivalente: false,
+                        funciones: 'Fe pública, asesoramiento jurídico preceptivo y control interno económico-financiero del Ayuntamiento.',
+                        f1: 200, f2: 140, f3: 200, f4: 110, f5: 200
+                    },
+                    {
+                        id: 'g2', codigo: 'G-02', denominacion: 'Técnico/a de Gestión Administrativa, Contratación y Subvenciones', dotaciones: 1,
+                        naturaleza: 'Funcionario', grupo: 'A2', nivel: 22, provision: 'Concurso Específico (CE)',
+                        escala: 'Administración General - Subescala Gestión',
+                        requisitos: 'Grado o Diplomatura universitaria adecuada.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Contabilidad, Recaudación y Subvenciones; tramitación administrativa y apoyo a proyectos municipales.',
+                        f1: 160, f2: 160, f3: 150, f4: 90, f5: 150
+                    },
+                    {
+                        id: 'g3', codigo: 'G-03', denominacion: 'Administrativo/a Polivalente (Atención Ciudadana, Padrón y Gestión)', dotaciones: 4,
+                        naturaleza: 'Funcionario', grupo: 'C1', nivel: 19, provision: 'Concurso (C)',
+                        escala: 'Administración General - Subescala Administrativa',
+                        requisitos: 'Título de Bachiller o Técnico.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Padrón, Registro y Atención Ciudadana; Contabilidad, Recaudación y Subvenciones (incluyendo atención/trámites del núcleo y Torrefresneda).',
+                        f1: 110, f2: 170, f3: 120, f4: 100, f5: 120
+                    },
+                    {
+                        id: 'g4', codigo: 'G-04', denominacion: 'Agente de la Policía Local', dotaciones: 6,
+                        naturaleza: 'Funcionario', grupo: 'C1', nivel: 18, provision: 'Concurso (C)',
+                        escala: 'Administración Especial - Policía Local',
+                        requisitos: 'Bachiller/Técnico y formación selectiva aplicable.',
+                        esPolivalente: true,
+                        funciones: 'Seguridad ciudadana, regulación del tráfico urbano, policía administrativa y cobertura de turnos/festivos.',
+                        f1: 110, f2: 130, f3: 140, f4: 180, f5: 130
+                    },
+                    {
+                        id: 'g5', codigo: 'G-05', denominacion: 'Coordinador/a de Cultura, Deporte e Instalaciones Municipales', dotaciones: 2,
+                        naturaleza: 'Personal Laboral', grupo: 'C1', nivel: 18, provision: 'Concurso (C)',
+                        escala: 'Personal Laboral - Técnico Sociocultural y Deportivo',
+                        requisitos: 'Bachiller o Técnico Superior correspondiente.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Coordinación Comarcal, Cultura, Deporte y Eventos; gestión de programación cultural y uso de instalaciones deportivas.',
+                        f1: 100, f2: 160, f3: 100, f4: 130, f5: 130
+                    },
+                    {
+                        id: 'g6', codigo: 'G-06', denominacion: 'Operario/a Polivalente de Obras, Vías y Servicios Múltiples', dotaciones: 6,
+                        naturaleza: 'Personal Laboral', grupo: 'AP', nivel: 14, provision: 'Concurso (C)',
+                        escala: 'Personal Laboral - Operario Servicios Múltiples',
+                        requisitos: 'Certificado de Escolaridad. Permiso conducir B.',
+                        esPolivalente: true,
+                        funciones: 'Bloques: Mantenimiento Urbano, Obras y Servicios Múltiples; Coordinación Comarcal, Cultura, Deporte y Eventos.',
+                        f1: 60, f2: 160, f3: 80, f4: 140, f5: 90
+                    }
+                ]
+            }
+        };
+
+const PASOS = {
+    'tab-entidad': { n: 1, titulo: 'Datos del Ayuntamiento' },
+    'tab-puestos': { n: 2, titulo: 'Puestos y valoración (VPT)' },
+    'tab-bop': { n: 3, titulo: 'Documento para el BOP' },
+    'tab-guia': { n: 0, titulo: 'Guía de uso' }
+};
+
+const FACTORES = [
+    { k: 'f1', def: 100, nombre: '1. Titulación y exigencia técnica',
+      ayuda: 'qué estudios y conocimientos hacen falta para hacer bien el trabajo.',
+      ej: '200 = Secretaría-Intervención · 110 = administrativo · 60 = operario.' },
+    { k: 'f2', def: 110, nombre: '2. Polivalencia funcional',
+      ayuda: 'cuántas tareas distintas, de áreas diferentes, asume la misma persona.',
+      ej: '170 = administrativo polivalente (padrón + contabilidad) · 140 = Secretaría-Intervención.' },
+    { k: 'f3', def: 90, nombre: '3. Responsabilidad (datos, firma, fondos)',
+      ayuda: 'cuánto pesan sus errores: si maneja datos personales, firma documentos oficiales o mueve dinero público.',
+      ej: '200 = Secretaría-Intervención · 80 = auxiliar u operario.' },
+    { k: 'f4', def: 70, nombre: '4. Disponibilidad y penosidad',
+      ayuda: 'lo duro o incómodo del puesto: turnos, festivos, horarios irregulares, esfuerzo físico o trabajo a la intemperie.',
+      ej: '180 = Policía Local (turnos y festivos) · 90 = técnico de oficina.' },
+    { k: 'f5', def: 80, nombre: '5. Autonomía operativa',
+      ayuda: 'hasta qué punto decide y organiza su trabajo sin que nadie lo supervise.',
+      ej: '200 = Secretaría-Intervención · 90 = operario.' }
+];
+
+/* ======================= Utilidades ======================= */
+function $(id) { return document.getElementById(id); }
+
+function esc(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+}
+
+function formatEuro(num) {
+    return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(num || 0);
+}
+
+function formatNumero(num) {
+    return new Intl.NumberFormat('es-ES').format(num || 0);
+}
+
+function formatFechaLarga(fechaStr) {
+    if (!fechaStr) return '[fecha pendiente]';
+    const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const partes = fechaStr.split('-');
+    if (partes.length !== 3) return fechaStr;
+    const dia = parseInt(partes[2], 10);
+    const mesIdx = parseInt(partes[1], 10) - 1;
+    const anio = partes[0];
+    if (isNaN(dia) || isNaN(mesIdx) || !meses[mesIdx]) return fechaStr;
+    return `${dia} de ${meses[mesIdx]} de ${anio}`;
+}
+
+// Fórmula del original: puntos VPT = f1 + f2 + f3 + f4 + f5
+function puntosVPT(p) {
+    return (Number(p.f1) || 0) + (Number(p.f2) || 0) + (Number(p.f3) || 0) + (Number(p.f4) || 0) + (Number(p.f5) || 0);
+}
+
+// Igual que el original: si el valor del punto es 0 o vacío se usa 14,50 €
+function valorPunto() {
+    return appState.entidad.valorPunto || VP_DEFECTO;
+}
+
+function nuevoId() {
+    return 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function nivelFactor(v) {
+    if (v >= 140) return { txt: 'alto', cls: 'nivel-alto' };
+    if (v >= 80) return { txt: 'medio', cls: 'nivel-medio' };
+    return { txt: 'bajo', cls: 'nivel-bajo' };
+}
+
+function slug(txt, porDefecto) {
+    return (txt || porDefecto).replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]/g, '_');
+}
+
+let toastTimer = null;
+function mostrarToast(msg) {
+    const toast = $('toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// Menú «Acciones / Archivo» (solo se pliega en móvil; en escritorio la barra está siempre visible)
+function abrirHerramientas(abrir) {
+    const btn = $('tools-toggle');
+    if (!btn) return;
+    btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    btn.closest('.toolbar').classList.toggle('open', abrir);
+}
+
+function descargarBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ======================= Diálogos ======================= */
+function confirmar(opts) {
+    const dlg = $('dlg-confirm');
+    const texto = opts.titulo + '\n\n' + opts.mensaje;
+    if (!dlg || typeof dlg.showModal !== 'function') {
+        return Promise.resolve(window.confirm(texto));
+    }
+    $('dlg-confirm-title').textContent = opts.titulo;
+    $('dlg-confirm-msg').textContent = opts.mensaje;
+    const ok = $('dlg-confirm-ok');
+    ok.textContent = opts.aceptar || 'Continuar';
+    ok.className = 'btn ' + (opts.peligro ? 'btn-danger-solid' : 'btn-primary');
+    return new Promise(resolve => {
+        dlg.returnValue = '';
+        dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true });
+        dlg.showModal();
+        $('dlg-confirm-cancel').focus();
+    });
+}
+
+function abrirIntro() {
+    const dlg = $('dlg-intro');
+    if (dlg && typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
+}
+
+function cerrarIntro() {
+    const dlg = $('dlg-intro');
+    if (dlg && dlg.open) dlg.close();
+}
+
+/* ======================= Persistencia ======================= */
+function marcarGuardado(ok) {
+    const box = $('save-status');
+    const txt = $('save-status-text');
+    if (!box || !txt) return;
+    if (ok) {
+        const ahora = new Date();
+        const hh = String(ahora.getHours()).padStart(2, '0');
+        const mm = String(ahora.getMinutes()).padStart(2, '0');
+        txt.textContent = `Guardado automáticamente · ${hh}:${mm}`;
+        box.classList.remove('error');
+    } else {
+        txt.textContent = 'No se puede guardar en este navegador: usa «Guardar copia (.json)»';
+        box.classList.add('error');
+    }
+}
+
+function guardarEnStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        marcarGuardado(true);
+        return true;
+    } catch (e) {
+        console.warn('Almacenamiento local no disponible:', e);
+        marcarGuardado(false);
+        return false;
+    }
+}
+
+function normalizarPuesto(p, i, usados) {
+    const base = (p && typeof p === 'object') ? p : {};
+    let id = base.id ? String(base.id) : '';
+    if (!id || usados.has(id)) id = nuevoId() + '_' + i;
+    usados.add(id);
+    const n = v => Number(v) || 0;
+    return Object.assign({}, base, {
+        id: id,
+        codigo: String(base.codigo || ('P-' + String(i + 1).padStart(2, '0'))),
+        denominacion: String(base.denominacion || ('Puesto ' + (i + 1))),
+        dotaciones: Math.max(1, parseInt(base.dotaciones, 10) || 1),
+        naturaleza: String(base.naturaleza || 'Funcionario'),
+        grupo: String(base.grupo || 'C1'),
+        nivel: parseInt(base.nivel, 10) || 18,
+        provision: String(base.provision || 'Concurso (C)'),
+        escala: String(base.escala || ''),
+        requisitos: String(base.requisitos || ''),
+        esPolivalente: !!base.esPolivalente,
+        funciones: String(base.funciones || ''),
+        f1: n(base.f1), f2: n(base.f2), f3: n(base.f3), f4: n(base.f4), f5: n(base.f5)
+    });
+}
+
+function normalizarEdicto(ed) {
+    if (!ed || typeof ed !== 'object') return null;
+    const limpio = {
+        titulo: String(ed.titulo || ''),
+        cuerpo: String(ed.cuerpo || ''),
+        recursos: String(ed.recursos || '')
+    };
+    // Si coincide con el texto automático, no se considera personalizado (así se actualiza con los datos)
+    const auto = construirTextoEdictoPorDefecto();
+    if (limpio.titulo === auto.titulo && limpio.cuerpo === auto.cuerpo && limpio.recursos === auto.recursos) return null;
+    return limpio;
+}
+
+// Aplica un estado (localStorage o .json, incluidos los del prototipo original)
+function aplicarEstado(parsed) {
+    appState.entidad = Object.assign({}, entidadVacia(), parsed.entidad || {});
+    const usados = new Set();
+    appState.puestos = Array.isArray(parsed.puestos) ? parsed.puestos.map((p, i) => normalizarPuesto(p, i, usados)) : [];
+    appState.edictoPersonalizado = normalizarEdicto(parsed.edictoPersonalizado);
+}
+
+function cargarDesdeStorage() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+            aplicarEstado(parsed);
+            return true;
+        }
+    } catch (e) {
+        console.warn('Error al leer estado guardado:', e);
+    }
+    return false;
+}
+
+/* ======================= Navegación ======================= */
+function cambiarTab(tabId, evitarScroll = false) {
+    if (!PASOS[tabId]) tabId = 'tab-entidad';
+    // Nunca bloquea: si algo falla al renderizar, se cambia de paso igualmente.
+    try {
+        if (tabId === 'tab-puestos') renderizarPuestos();
+        if (tabId === 'tab-bop') renderizarBOP(false);
+        actualizarAvisos();
+    } catch (err) {
+        console.error(err);
+    }
+
+    document.querySelectorAll('.tab-content').forEach(sec => { sec.hidden = sec.id !== tabId; });
+    pestanaActual = tabId;
+
+    ['tab-entidad', 'tab-puestos', 'tab-bop'].forEach(id => {
+        const b = $('btn-' + id);
+        if (b) {
+            if (id === tabId) b.setAttribute('aria-current', 'step');
+            else b.removeAttribute('aria-current');
+        }
+    });
+    const guia = $('btn-tab-guia');
+    if (guia) {
+        if (tabId === 'tab-guia') guia.setAttribute('aria-current', 'page');
+        else guia.removeAttribute('aria-current');
+    }
+
+    const info = PASOS[tabId];
+    $('step-progress').textContent = info.n ? `Paso ${info.n} de 3 · ${info.titulo}` : info.titulo;
+    $('progress-fill').style.width = info.n ? (info.n / 3 * 100) + '%' : '0%';
+
+    if (!evitarScroll) {
+        window.scrollTo(0, 0);
+        const h = document.querySelector('#' + tabId + ' h2');
+        if (h) h.focus({ preventScroll: true });
+    }
+}
+
+// Paso 1 -> Paso 2 (nunca bloquea)
+function continuarAPuestos() {
+    try { guardarEntidadSilencioso(); } catch (err) { console.error(err); }
+    cambiarTab('tab-puestos');
+}
+
+// Paso 2 -> Paso 3 (nunca bloquea; el documento se regenera con los datos actuales)
+function continuarADocumentoBOP() {
+    try { guardarEntidadSilencioso(); } catch (err) { console.error(err); }
+    cambiarTab('tab-bop');
+    mostrarToast('Documento actualizado con los datos actuales');
+}
+
+/* ======================= Plantillas y reset ======================= */
+async function cargarPlantilla(clave, silencioso = false, sinConfirmar = false) {
+    const tpl = PLANTILLAS[clave];
+    if (!tpl) return false;
+    if (!sinConfirmar && appState.puestos.length) {
+        const ok = await confirmar({
+            titulo: 'Sustituir los puestos actuales',
+            mensaje: `Se cargarán ${tpl.puestos.length} puestos de la plantilla y se sustituirán los ${appState.puestos.length} que tienes ahora. Si quieres conservarlos, cancela y pulsa antes «Guardar copia (.json)».`,
+            aceptar: 'Sí, cargar plantilla'
+        });
+        if (!ok) return false;
+    }
+
+    appState.entidad = Object.assign({}, appState.entidad, tpl.entidad || {});
+    appState.puestos = JSON.parse(JSON.stringify(tpl.puestos || []));
+    appState.edictoPersonalizado = null;
+
+    cancelarEdicionPuesto();
+    sincronizarFormularioEntidad();
+    renderizarPuestos();
+    renderizarBOP(true);
+    actualizarAvisos();
+    guardarEnStorage();
+
+    if (!silencioso) mostrarToast('Plantilla cargada (' + appState.puestos.length + ' puestos)');
+    return true;
+}
+
+async function cargarEjemploGuarena() {
+    const ok = await cargarPlantilla('guarena', true);
+    if (ok) {
+        mostrarToast('Ejemplo de Guareña (Badajoz) cargado. Revisa los datos y pulsa «Continuar».');
+        cambiarTab(pestanaActual === 'tab-guia' ? 'tab-entidad' : pestanaActual);
+    }
+    return ok;
+}
+
+async function resetearTodo() {
+    const ok = await confirmar({
+        titulo: 'Empezar de cero',
+        mensaje: 'Se borrarán los datos de la entidad, todos los puestos y el texto del anuncio guardados en este navegador. Esta acción no se puede deshacer. Si quieres conservarlos, cancela y pulsa antes «Guardar copia (.json)».',
+        aceptar: 'Sí, borrar todo',
+        peligro: true
+    });
+    if (!ok) return;
+    appState.entidad = entidadVacia();
+    appState.puestos = [];
+    appState.edictoPersonalizado = null;
+    cancelarEdicionPuesto();
+    sincronizarFormularioEntidad();
+    renderizarPuestos();
+    renderizarBOP(true);
+    guardarEnStorage();
+    cambiarTab('tab-entidad');
+    mostrarToast('Datos borrados. Puedes empezar de nuevo.');
+}
+
+/* ======================= Paso 1: entidad ======================= */
+function sincronizarFormularioEntidad() {
+    const e = appState.entidad;
+    $('ent-tipo').value = e.tipo || 'Ayuntamiento';
+    $('ent-nombre').value = e.nombre || '';
+    $('ent-comarca').value = e.comarca || '';
+    $('ent-habitantes').value = e.habitantes || '';
+    $('ent-ejercicio').value = e.ejercicio || 2026;
+    $('ent-valor-punto').value = e.valorPunto || 14.50;
+    $('ent-fecha-mesa').value = e.fechaMesa || '';
+    $('ent-fecha-pleno').value = e.fechaPleno || '';
+    $('ent-tipo-acuerdo').value = e.tipoAcuerdo || 'aprobación definitiva';
+    $('ent-alcalde').value = e.alcalde || '';
+    $('ent-secretario').value = e.secretario || '';
+    $('ent-expediente').value = e.expediente || '';
+}
+
+function guardarEntidadSilencioso() {
+    appState.entidad = {
+        tipo: $('ent-tipo').value || 'Ayuntamiento',
+        nombre: $('ent-nombre').value.trim(),
+        comarca: $('ent-comarca').value.trim(),
+        habitantes: parseInt($('ent-habitantes').value, 10) || 0,
+        ejercicio: parseInt($('ent-ejercicio').value, 10) || 2026,
+        valorPunto: parseFloat($('ent-valor-punto').value) || 14.50,
+        fechaMesa: $('ent-fecha-mesa').value,
+        fechaPleno: $('ent-fecha-pleno').value,
+        tipoAcuerdo: $('ent-tipo-acuerdo').value || 'aprobación definitiva',
+        alcalde: $('ent-alcalde').value.trim(),
+        secretario: $('ent-secretario').value.trim(),
+        expediente: $('ent-expediente').value.trim()
+    };
+    guardarEnStorage();
+    actualizarAvisos();
+}
+
+function actualizarValorPunto() {
+    guardarEntidadSilencioso();
+    recalcularVPTForm();
+    renderizarPuestos();
+}
+
+/* ======================= Paso 2: calculadora VPT ======================= */
+function construirFactoresVPT() {
+    $('vpt-factores').innerHTML = FACTORES.map(f => `
+        <div class="factor">
+          <div class="factor-head">
+            <span class="name" id="name-${f.k}">${esc(f.nombre)}</span>
+            <button type="button" class="help-btn" aria-expanded="false" aria-controls="h-vpt-${f.k}">¿Qué es esto?</button>
+          </div>
+          <p class="factor-desc"><strong>Mide</strong> ${esc(f.ayuda)} <span class="ej">Ej.: ${esc(f.ej)}</span></p>
+          <div class="help" id="h-vpt-${f.k}" hidden><p>Pon más puntos cuanto más exija el puesto en este aspecto. Si dudas, compáralo con los ejemplos y con otros puestos de tu lista.</p><p>Guía: bajo 0–70 · medio 80–130 · alto 140–200.</p></div>
+          <div class="factor-row">
+            <input type="range" id="vpt-${f.k}-range" min="0" max="200" step="10" value="${f.def}" aria-labelledby="name-${f.k}" data-factor="${f.k}">
+            <input type="number" id="vpt-${f.k}" min="0" max="200" step="1" value="${f.def}" inputmode="numeric" aria-label="${esc(f.nombre)}, puntos (0 a 200)" data-factor="${f.k}">
+          </div>
+          <div class="scale" aria-hidden="true"><span>bajo</span><span>medio</span><span>alto</span></div>
+          <div class="factor-meta">
+            <span><span id="lbl-${f.k}">${f.def}</span> pts · nivel <span class="nivel-tag" id="nivel-${f.k}">medio</span></span>
+            <span id="eur-${f.k}"></span>
+          </div>
+        </div>`).join('');
+}
+
+function leerFactor(k) {
+    const v = parseInt($('vpt-' + k).value, 10);
+    if (isNaN(v)) return 0;
+    return Math.min(200, Math.max(0, v));
+}
+
+function recalcularVPTForm() {
+    const vp = parseFloat($('ent-valor-punto').value) || appState.entidad.valorPunto || 14.50;
+    let totalPts = 0;
+    FACTORES.forEach(f => {
+        const v = leerFactor(f.k);
+        totalPts += v;
+        $('lbl-' + f.k).textContent = v;
+        const nv = nivelFactor(v);
+        const tag = $('nivel-' + f.k);
+        tag.textContent = nv.txt;
+        tag.className = 'nivel-tag ' + nv.cls;
+        $('eur-' + f.k).textContent = '≈ ' + formatEuro(v * vp) + '/año';
+    });
+    $('vpt-total-pts').textContent = totalPts;
+    $('vpt-total-euros').textContent = formatEuro(totalPts * vp);
+}
+
+function fijarFactor(k, valor) {
+    const v = Number(valor) || 0;
+    $('vpt-' + k).value = v;
+    $('vpt-' + k + '-range').value = v;
+}
+
+function aplicarBloquesSeleccionados() {
+    const checks = Array.from(document.querySelectorAll('input[name="bloque-pol"]:checked')).map(cb => cb.value);
+    if (checks.length > 0) {
+        $('p-es-polivalente').checked = true;
+        $('p-funciones').value = 'Bloques: ' + checks.join('; ') + '.';
+    }
+}
+
+function actualizarOpcionesGrupo() {
+    const nat = $('p-naturaleza').value;
+    if (nat === 'Funcionario HN') {
+        $('p-grupo').value = 'A1';
+        $('p-nivel').value = 26;
+        $('p-provision').value = 'Concurso Unitario/Autonómico';
+        mostrarToast('Habilitación nacional: se han ajustado grupo A1, nivel 26 y concurso unitario');
+    }
+}
+
+/* ======================= Paso 2: puestos ======================= */
+function guardarPuesto(e) {
+    if (e) e.preventDefault();
+    const idEdit = $('p-id').value;
+    const contador = appState.puestos.length + 1;
+
+    const codigoInput = $('p-codigo').value.trim().toUpperCase();
+    const denomInput = $('p-denominacion').value.trim();
+
+    const puesto = {
+        id: idEdit || nuevoId(),
+        codigo: codigoInput || ('P-' + String(contador).padStart(2, '0')),
+        denominacion: denomInput || ('Puesto Polivalente ' + contador),
+        dotaciones: Math.max(1, parseInt($('p-dotaciones').value, 10) || 1),
+        naturaleza: $('p-naturaleza').value,
+        grupo: $('p-grupo').value,
+        nivel: parseInt($('p-nivel').value, 10) || 18,
+        provision: $('p-provision').value,
+        escala: $('p-escala').value.trim() || 'Escala General / Servicios Locales',
+        requisitos: $('p-requisitos').value.trim() || 'Titulación exigida según Grupo/Subgrupo (TREBEP).',
+        esPolivalente: $('p-es-polivalente').checked,
+        funciones: $('p-funciones').value.trim() || 'Funciones propias del puesto y bloques asignados.',
+        f1: leerFactor('f1'), f2: leerFactor('f2'), f3: leerFactor('f3'), f4: leerFactor('f4'), f5: leerFactor('f5')
+    };
+
+    let editado = false;
+    if (idEdit) {
+        const idx = appState.puestos.findIndex(item => item.id === idEdit);
+        if (idx !== -1) {
+            appState.puestos[idx] = Object.assign({}, appState.puestos[idx], puesto);
+            editado = true;
+        }
+    }
+    if (!editado) appState.puestos.push(puesto);
+
+    let msg = 'Puesto ' + puesto.codigo + (editado ? ' actualizado' : ' añadido');
+    if (!denomInput || !codigoInput) msg += ' (se han puesto un código o nombre provisionales; puedes cambiarlos con «Editar»)';
+    mostrarToast(msg);
+
+    cancelarEdicionPuesto();
+    renderizarPuestos();
+    actualizarAvisos();
+    guardarEnStorage();
+
+    const card = document.querySelector(`[data-puesto-id="${CSS.escape(puesto.id)}"]`);
+    if (card) card.scrollIntoView({ block: 'nearest' });
+}
+
+function editarPuesto(id) {
+    const p = appState.puestos.find(item => item.id === id);
+    if (!p) return;
+
+    $('p-id').value = p.id;
+    $('p-codigo').value = p.codigo;
+    $('p-denominacion').value = p.denominacion;
+    $('p-dotaciones').value = p.dotaciones;
+    $('p-naturaleza').value = p.naturaleza;
+    $('p-grupo').value = p.grupo;
+    $('p-nivel').value = p.nivel;
+    $('p-provision').value = p.provision;
+    $('p-escala').value = p.escala;
+    $('p-requisitos').value = p.requisitos;
+    $('p-es-polivalente').checked = !!p.esPolivalente;
+    $('p-funciones').value = p.funciones;
+    document.querySelectorAll('input[name="bloque-pol"]').forEach(cb => {
+        cb.checked = (p.funciones || '').indexOf(cb.value) !== -1;
+    });
+    FACTORES.forEach(f => fijarFactor(f.k, p[f.k]));
+
+    recalcularVPTForm();
+    $('form-puesto-titulo').textContent = 'Editando puesto: ' + p.codigo;
+    $('btn-submit-puesto').textContent = 'Guardar cambios del puesto';
+    $('btn-cancelar-edicion-wrap').hidden = false;
+    $('form-card').classList.add('is-editing');
+    renderizarPuestos();
+    $('form-card').scrollIntoView({ block: 'start' });
+    $('p-codigo').focus({ preventScroll: true });
+}
+
+function duplicarPuesto(id) {
+    const p = appState.puestos.find(item => item.id === id);
+    if (!p) return;
+    const copia = Object.assign({}, p, {
+        id: nuevoId(),
+        codigo: p.codigo + '-C',
+        denominacion: p.denominacion + ' (Copia)'
+    });
+    const idx = appState.puestos.indexOf(p);
+    appState.puestos.splice(idx + 1, 0, copia);
+    renderizarPuestos();
+    actualizarAvisos();
+    guardarEnStorage();
+    mostrarToast('Puesto duplicado (' + copia.codigo + '). Pulsa «Editar» para adaptarlo.');
+}
+
+async function eliminarPuesto(id) {
+    const p = appState.puestos.find(item => item.id === id);
+    if (!p) return;
+    const ok = await confirmar({
+        titulo: 'Eliminar puesto',
+        mensaje: `¿Eliminar el puesto ${p.codigo} · ${p.denominacion}? Desaparecerá de la lista y del documento.`,
+        aceptar: 'Sí, eliminar',
+        peligro: true
+    });
+    if (!ok) return;
+    if ($('p-id').value === id) cancelarEdicionPuesto();
+    appState.puestos = appState.puestos.filter(item => item.id !== id);
+    renderizarPuestos();
+    actualizarAvisos();
+    guardarEnStorage();
+    mostrarToast('Puesto eliminado');
+}
+
+function cancelarEdicionPuesto() {
+    $('form-puesto').reset();
+    $('p-id').value = '';
+    $('p-dotaciones').value = 1;
+    $('p-nivel').value = 18;
+    $('p-es-polivalente').checked = true;
+    FACTORES.forEach(f => fijarFactor(f.k, f.def));
+    recalcularVPTForm();
+
+    $('form-puesto-titulo').textContent = 'Añadir un puesto';
+    $('btn-submit-puesto').textContent = 'Añadir puesto a la lista';
+    $('btn-cancelar-edicion-wrap').hidden = true;
+    $('form-card').classList.remove('is-editing');
+    document.querySelectorAll('.puesto.editing').forEach(el => el.classList.remove('editing'));
+}
+
+function nuevoPuesto() {
+    cancelarEdicionPuesto();
+    $('form-card').scrollIntoView({ block: 'start' });
+    $('p-codigo').focus({ preventScroll: true });
+}
+
+function renderizarPuestos() {
+    const container = $('lista-puestos-container');
+    const vp = valorPunto();
+    const editId = $('p-id').value;
+
+    let totalDotaciones = 0;
+    let numFunc = 0;
+    let numLab = 0;
+    let masaCE = 0;
+    let numPol = 0;
+
+    if (!appState.puestos.length) {
+        container.innerHTML = `
+            <div class="empty">
+              <h4>Aún no hay puestos</h4>
+              <p>Empieza con el ejemplo de Guareña o añade el primero con el formulario.</p>
+              <div class="btns">
+                <button type="button" class="btn btn-green" data-action="guarena">Empezar con el ejemplo de Guareña</button>
+                <button type="button" class="btn btn-light" data-action="nuevo-puesto">Añadir el primer puesto</button>
+              </div>
+            </div>`;
+    } else {
+        container.innerHTML = appState.puestos.map(p => {
+            const pts = puntosVPT(p);
+            const ceAnual = pts * vp;
+            totalDotaciones += p.dotaciones;
+            if (p.naturaleza.includes('Funcionario')) numFunc += p.dotaciones;
+            else numLab += p.dotaciones;
+            masaCE += ceAnual * p.dotaciones;
+            if (p.esPolivalente || p.naturaleza.includes('Compartido')) numPol++;
+
+            const badgeNat = p.naturaleza.includes('Funcionario') ? 'f' : p.naturaleza.includes('Compartido') ? 'r' : 'l';
+            const idAttr = esc(p.id);
+            return `
+              <article class="puesto${p.id === editId ? ' editing' : ''}" data-puesto-id="${idAttr}">
+                <div class="puesto-top">
+                  <div style="min-width:0;flex:1">
+                    <span class="code">${esc(p.codigo)}</span><h4>${esc(p.denominacion)}</h4>
+                    <div style="margin-top:4px"><span class="badge ${badgeNat}">${esc(p.naturaleza)}</span>${p.esPolivalente ? '<span class="badge p">Polivalente</span>' : ''}</div>
+                    <p class="datos"><strong>Grupo ${esc(p.grupo)}</strong> · Nivel C.D. <strong>${esc(p.nivel)}</strong> · Plazas: <strong>${esc(p.dotaciones)}</strong> · ${esc(p.provision)}</p>
+                    <p class="datos" style="margin-top:2px">${esc(p.escala)}</p>
+                  </div>
+                  <div class="vpt-box">
+                    <p class="pts">VPT: <strong>${pts} pts</strong></p>
+                    <p class="eur">${formatEuro(ceAnual)}<span style="font-size:.75rem;font-weight:400;color:var(--muted)">/año</span></p>
+                  </div>
+                </div>
+                <p class="funciones"><strong>Funciones:</strong> ${esc(p.funciones)}</p>
+                <div class="acciones">
+                  <button type="button" class="btn btn-sm btn-light" data-action="editar" data-id="${idAttr}">Editar<span class="sr-only"> ${esc(p.codigo)}</span></button>
+                  <button type="button" class="btn btn-sm btn-light" data-action="duplicar" data-id="${idAttr}">Duplicar<span class="sr-only"> ${esc(p.codigo)}</span></button>
+                  <button type="button" class="btn btn-sm btn-danger" data-action="eliminar" data-id="${idAttr}">Eliminar<span class="sr-only"> ${esc(p.codigo)}</span></button>
+                </div>
+              </article>`;
+        }).join('');
+    }
+
+    $('badge-count-puestos').textContent = appState.puestos.length;
+    $('kpi-puestos').textContent = appState.puestos.length;
+    $('kpi-dotaciones').textContent = totalDotaciones;
+    $('kpi-naturaleza').textContent = `${numFunc} Func. / ${numLab} Lab.`;
+    $('kpi-masa-ce').textContent = formatEuro(masaCE);
+    $('kpi-innovacion').textContent = numPol;
+}
+
+/* ======================= Paso 3: documento BOP ======================= */
+function construirTextoEdictoPorDefecto() {
+            const e = appState.entidad;
+            const entidadNombre = `${e.tipo || 'Ayuntamiento'} de ${e.nombre || '[Nombre del Municipio]'}`;
+            const fechaMesa = formatFechaLarga(e.fechaMesa);
+            const fechaPleno = formatFechaLarga(e.fechaPleno);
+            const acuerdo = e.tipoAcuerdo || 'aprobación definitiva';
+            const ejercicio = e.ejercicio || 2026;
+
+            return {
+                titulo: `ANUNCIO DE ${acuerdo.toUpperCase()} DE LA RELACIÓN DE PUESTOS DE TRABAJO (RPT)`,
+                cuerpo: `El Pleno de este ${entidadNombre} (provincia de Badajoz), en sesión celebrada el día ${fechaPleno}, previa negociación colectiva en la Mesa General de Negociación de fecha ${fechaMesa}, adoptó el acuerdo de ${acuerdo} de la Relación de Puestos de Trabajo (RPT) y su Valoración de Puestos de Trabajo (VPT) para el ejercicio ${ejercicio}, articulada bajo criterios de polivalencia funcional y eficiencia organizativa.\n\nDe conformidad con lo establecido en el artículo 74 del Texto Refundido de la Ley del Estatuto Básico del Empleado Público (Real Decreto Legislativo 5/2015, de 30 de octubre), el artículo 90.2 de la Ley 7/1985, de 2 de abril, Reguladora de las Bases del Régimen Local, el artículo 127 del Real Decreto Legislativo 781/1986, de 18 de abril, y los artículos 33, 34 y 35 de la Ley 13/2015, de 8 de abril, de Función Pública de Extremadura, se procede a la publicación íntegra del texto y cuadro de la Relación de Puestos de Trabajo en el Boletín Oficial de la Provincia de Badajoz.`,
+                recursos: `Contra el presente acuerdo, que es definitivo en vía administrativa conforme al artículo 52.2 de la Ley 7/1985, de 2 de abril, podrá interponerse recurso potestativo de reposición ante el Pleno de esta Corporación en el plazo de un mes contado desde el día siguiente al de su publicación en el Boletín Oficial de la Provincia de Badajoz (artículos 123 y 124 de la Ley 39/2015, de 1 de octubre), o bien directamente recurso contencioso-administrativo ante el Juzgado de lo Contencioso-Administrativo de Badajoz en el plazo de dos meses, de acuerdo con el artículo 46 de la Ley 29/1998, de 13 de julio, reguladora de la Jurisdicción Contencioso-Administrativa.`
+            };
+        }
+
+function textoEdictoActual() {
+    return appState.edictoPersonalizado || construirTextoEdictoPorDefecto();
+}
+
+async function regenerarEdictoDesdeDatos() {
+    if (appState.edictoPersonalizado) {
+        const ok = await confirmar({
+            titulo: 'Volver a generar el texto',
+            mensaje: 'Se perderán los cambios que hiciste a mano en el título, el texto o el régimen de recursos, y se usará el texto automático con los datos actuales.',
+            aceptar: 'Sí, regenerar'
+        });
+        if (!ok) return;
+    }
+    appState.edictoPersonalizado = null;
+    renderizarBOP(true);
+    actualizarAvisos();
+    guardarEnStorage();
+    mostrarToast('Texto del anuncio regenerado desde los datos');
+}
+
+function renderizarBOP(forzarRegeneracion = false) {
+    const e = appState.entidad;
+    const vp = valorPunto();
+    const entidadNombre = `${e.tipo || 'Ayuntamiento'} de ${e.nombre || '[Nombre del Municipio]'}`;
+    const fechaPleno = formatFechaLarga(e.fechaPleno);
+
+    if (forzarRegeneracion) appState.edictoPersonalizado = null;
+    const ed = textoEdictoActual();
+    const editable = edicionEdictoActiva ? ' contenteditable="true" spellcheck="true"' : '';
+
+    let sumaDot = 0;
+    let sumaCE = 0;
+
+    const filasAnexoI = appState.puestos.map(p => {
+        const pts = puntosVPT(p);
+        const ceAnual = pts * vp;
+        sumaDot += p.dotaciones;
+        sumaCE += ceAnual * p.dotaciones;
+
+        const codNat = p.naturaleza === 'Funcionario HN' ? 'FHN' :
+                       p.naturaleza === 'Funcionario' ? 'F' :
+                       p.naturaleza === 'Compartido Mancomunidad' ? 'Red' : 'L';
+
+        return `
+          <tr>
+            <td class="mono b t-c">${esc(p.codigo)}</td>
+            <td><div class="b">${esc(p.denominacion)}</div><div class="bop-escala">${esc(p.escala)}</div></td>
+            <td class="t-c b">${esc(p.dotaciones)}</td>
+            <td class="t-c b">${codNat}</td>
+            <td class="t-c b">${esc(p.grupo)}</td>
+            <td class="t-c b">${esc(p.nivel)}</td>
+            <td class="t-r b">${formatEuro(ceAnual)}</td>
+            <td class="t-c">${esc(p.provision)}</td>
+            <td><div>${esc(p.requisitos)}</div>${p.esPolivalente ? '<div class="bop-poli">[Polivalente / Modular]</div>' : ''}</td>
+          </tr>`;
+    }).join('');
+
+    const fichasAnexoII = appState.puestos.map(p => {
+        const pts = puntosVPT(p);
+        return `
+          <div class="bop-ficha">
+            <table class="bop-ficha-cab"><tr>
+              <td>${esc(p.codigo)} — ${esc(String(p.denominacion).toUpperCase())} (${esc(p.naturaleza)} · Grupo ${esc(p.grupo)} · Nivel ${esc(p.nivel)})</td>
+              <td class="t-r">VPT: ${pts} pts (${formatEuro(pts * vp)}/año)</td>
+            </tr></table>
+            <p><strong>Factores VPT:</strong> 1. Titulación/Exigencia: ${esc(p.f1)} pts · 2. Polivalencia: ${esc(p.f2)} pts · 3. Responsabilidad: ${esc(p.f3)} pts · 4. Disponibilidad/Penosidad: ${esc(p.f4)} pts · 5. Autonomía: ${esc(p.f5)} pts.</p>
+            <p><strong>Bloques Funcionales y Misiones:</strong> ${esc(p.funciones)}</p>
+          </div>`;
+    }).join('');
+
+    const parrafosCuerpoHTML = String(ed.cuerpo).split('\n\n').map(txt => `<p>${esc(txt).replace(/\n/g, '<br>')}</p>`).join('');
+    const hab = e.habitantes ? formatNumero(e.habitantes) : '—';
+
+    $('print-area').innerHTML = `
+      <table class="bop-cabecera" role="presentation"><tr>
+        <td>
+          <p class="bop-kicker">Boletín Oficial de la Provincia de Badajoz · Diputación de Badajoz</p>
+          <h2 class="bop-boletin">BOLETÍN OFICIAL DE LA PROVINCIA DE BADAJOZ</h2>
+          <p class="bop-sub">${esc(entidadNombre)} · ${esc(e.comarca || 'Badajoz')} · Hab.: ${hab}</p>
+        </td>
+        <td class="t-r bop-sub">
+          <p><strong>Expte.:</strong> ${esc(e.expediente || 'S/N')}</p>
+          <p><strong>Ejercicio:</strong> ${esc(e.ejercicio || 2026)}</p>
+        </td>
+      </tr></table>
+
+      <div class="bop-encabezado">
+        <p class="bop-entidad">${esc(entidadNombre.toUpperCase())}</p>
+        <h3 id="edicto-titulo-editable" class="bop-titulo"${editable}>${esc(ed.titulo)}</h3>
+      </div>
+
+      <div id="edicto-cuerpo-editable" class="bop-cuerpo"${editable}>${parrafosCuerpoHTML}</div>
+
+      <h4 class="bop-anexo">ANEXO I · RELACIÓN DE PUESTOS DE TRABAJO (${esc(entidadNombre.toUpperCase())})</h4>
+      <p class="scroll-hint">Desliza la tabla hacia los lados para ver todas las columnas.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Anexo I, tabla de puestos (desplazable)">
+        <table class="bop-table">
+          <thead>
+            <tr>
+              <th scope="col">Cód.</th>
+              <th scope="col">Denominación y Escala</th>
+              <th scope="col">Dot.</th>
+              <th scope="col">Vínc.</th>
+              <th scope="col">Grupo</th>
+              <th scope="col">N.CD</th>
+              <th scope="col">C. Específico</th>
+              <th scope="col">Provisión</th>
+              <th scope="col">Requisitos y Observaciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filasAnexoI || '<tr><td colspan="9" class="t-c">Sin puestos registrados en este momento</td></tr>'}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" class="t-r bop-pie-tabla">Totales:</td>
+              <td class="t-c">${sumaDot}</td>
+              <td colspan="3" class="t-r bop-pie-tabla">Valor punto: ${formatEuro(vp)}</td>
+              <td class="t-r">${formatEuro(sumaCE)}</td>
+              <td colspan="2" class="bop-leyenda">F: Funcionario · FHN: Hab. Nacional · L: Laboral · Red: Compartido</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="bop-recursos">
+        <p class="b">Régimen de Recursos:</p>
+        <p id="edicto-recursos-editable"${editable}>${esc(ed.recursos)}</p>
+        <table class="bop-firmas" role="presentation"><tr>
+          <td>
+            <p>En ${esc(e.nombre || '[Municipio]')} (Badajoz), a ${esc(fechaPleno)}.</p>
+            <p class="b" style="margin-top:10px">La Alcaldía / Presidencia,</p>
+            <p class="bop-firma-hueco">Fdo.: ${esc(e.alcalde || '[Firma]')}</p>
+          </td>
+          <td class="t-r">
+            <p class="b">Secretaría / Intervención,</p>
+            <p class="bop-firma-hueco">Fdo.: ${esc(e.secretario || '[Firma]')}</p>
+          </td>
+        </tr></table>
+      </div>
+
+      <div class="page-break">
+        <h4 class="bop-anexo verde">ANEXO II · FICHAS MODULARES DE POLIVALENCIA Y VALORACIÓN VPT</h4>
+        <p class="bop-nota">Desglose interno de los 5 factores objetivos VPT (valor del punto: ${formatEuro(vp)}) y bloques de polivalencia funcional.</p>
+        ${fichasAnexoII || '<p class="bop-nota">Añada puestos en el paso 2 para ver sus fichas modulares.</p>'}
+      </div>`;
+
+    actualizarEstadoEdicto();
+}
+
+function leerTextoEditable(el) {
+    return (el.innerText || el.textContent || '').replace(/\r/g, '').replace(/ /g, ' ');
+}
+
+function guardarEdictoEditado() {
+    const tituloEl = $('edicto-titulo-editable');
+    const cuerpoEl = $('edicto-cuerpo-editable');
+    const recursosEl = $('edicto-recursos-editable');
+    if (!tituloEl || !cuerpoEl || !recursosEl) return;
+
+    const parrafos = leerTextoEditable(cuerpoEl).split(/\n\s*\n+/).map(t => t.trim()).filter(Boolean);
+    appState.edictoPersonalizado = normalizarEdicto({
+        titulo: leerTextoEditable(tituloEl).trim(),
+        cuerpo: parrafos.join('\n\n'),
+        recursos: leerTextoEditable(recursosEl).trim()
+    });
+    actualizarEstadoEdicto();
+    actualizarAvisos();
+    guardarEnStorage();
+}
+
+function actualizarEstadoEdicto() {
+    const el = $('edicto-estado');
+    if (!el) return;
+    el.textContent = appState.edictoPersonalizado
+        ? 'Has modificado el texto a mano: se conserva aunque cambies los datos del paso 1.'
+        : 'El texto se genera automáticamente con los datos del paso 1.';
+}
+
+function activarEdicionEdicto(activa) {
+    edicionEdictoActiva = !!activa;
+    ['edicto-titulo-editable', 'edicto-cuerpo-editable', 'edicto-recursos-editable'].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        if (edicionEdictoActiva) {
+            el.setAttribute('contenteditable', 'true');
+            el.setAttribute('spellcheck', 'true');
+        } else {
+            el.removeAttribute('contenteditable');
+        }
+    });
+    if (edicionEdictoActiva) {
+        const t = $('edicto-titulo-editable');
+        if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); }
+    }
+}
+
+function imprimirBOP() {
+    cambiarTab('tab-bop', true);
+    setTimeout(() => window.print(), 250);
+}
+
+function descargarWordBOP() {
+    renderizarBOP(false);
+    const clon = $('print-area').cloneNode(true);
+    clon.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    clon.querySelectorAll('.scroll-hint').forEach(el => el.remove());
+    const contenido = clon.innerHTML;
+    const filename = `RPT_BOP_Badajoz_${slug(appState.entidad.nombre, 'Badajoz')}_${appState.entidad.ejercicio || 2026}.doc`;
+    const css = ($('bop-css') ? $('bop-css').textContent : '') + `
+        @page WordSection1 { size: 841.9pt 595.3pt; mso-page-orientation: landscape; margin: 1.2cm; }
+        div.WordSection1 { page: WordSection1; }
+        body { font-family: 'Times New Roman', serif; font-size: 11pt; line-height: 1.4; }
+        table { border-collapse: collapse; }
+        .bop-table { width: 100%; margin: 10px 0 15px 0; }
+        .bop-table th, .bop-table td { border: 1px solid #000000; padding: 5px; font-size: 9pt; vertical-align: top; }
+        .bop-table th { background-color: #e5e7eb; }
+        .page-break { page-break-before: always; border-top: none; }`;
+
+    const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset='utf-8'><title>RPT BOP Badajoz</title><style>${css}</style></head>
+<body><div class="WordSection1 bop-paper">${contenido}</div></body></html>`;
+
+    descargarBlob(new Blob(['﻿', html], { type: 'application/msword' }), filename);
+    mostrarToast('Descargado ' + filename);
+}
+
+/* ======================= Copias .json ======================= */
+function exportarJSON() {
+    try { guardarEntidadSilencioso(); } catch (err) { console.error(err); }
+    const filename = `RPT_Badajoz_${slug(appState.entidad.nombre, 'Entidad')}_${appState.entidad.ejercicio || 2026}.json`;
+    descargarBlob(new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }), filename);
+    mostrarToast('Copia de trabajo guardada: ' + filename);
+}
+
+function importarJSON(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function (e) {
+        let parsed;
+        try {
+            parsed = JSON.parse(e.target.result);
+        } catch (err) {
+            mostrarToast('No se pudo leer el archivo: no es un .json válido');
+            return;
+        }
+        if (!parsed || typeof parsed !== 'object' || (!parsed.entidad && !Array.isArray(parsed.puestos))) {
+            mostrarToast('El archivo .json no tiene el formato de esta herramienta');
+            return;
+        }
+        if (appState.puestos.length) {
+            const n = Array.isArray(parsed.puestos) ? parsed.puestos.length : 0;
+            const ok = await confirmar({
+                titulo: 'Abrir copia de trabajo',
+                mensaje: `Se sustituirán los datos actuales (${appState.puestos.length} puestos) por los del archivo «${file.name}» (${n} puestos).`,
+                aceptar: 'Sí, abrir copia'
+            });
+            if (!ok) return;
+        }
+        aplicarEstado(parsed);
+        cancelarEdicionPuesto();
+        sincronizarFormularioEntidad();
+        renderizarPuestos();
+        renderizarBOP(false);
+        guardarEnStorage();
+        cambiarTab(pestanaActual === 'tab-guia' ? 'tab-entidad' : pestanaActual, true);
+        mostrarToast('Copia cargada correctamente (' + appState.puestos.length + ' puestos)');
+    };
+    reader.onerror = () => mostrarToast('No se pudo leer el archivo');
+    reader.readAsText(file);
+    input.value = '';
+}
+
+/* ======================= Descarga sin conexión ======================= */
+function descargarOffline(ev) {
+    if (ev) ev.preventDefault();
+    descargarBlob(new Blob([PRISTINE_HTML], { type: 'text/html;charset=utf-8' }), 'Generador-RPT-Badajoz.html');
+    mostrarToast('Descargado «Generador-RPT-Badajoz.html». Ábrelo con doble clic, funciona sin internet.');
+}
+
+/* ======================= Avisos (nunca bloquean) ======================= */
+function pintarAvisos(id, lista, titulo) {
+    const box = $(id);
+    if (!box) return;
+    if (!lista.length) {
+        box.innerHTML = `<div class="avisos ok"><h3><svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg>Todo correcto en este paso.</h3></div>`;
+        return;
+    }
+    box.innerHTML = `<div class="avisos warn"><h3><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg>${esc(titulo)}</h3><ul>${lista.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+}
+
+function actualizarAvisos() {
+    const e = appState.entidad;
+    const a1 = [];
+    if (!e.nombre) a1.push('Falta el nombre del municipio o entidad: en el documento aparecerá «[Nombre del Municipio]».');
+    if (!e.habitantes) a1.push('No has indicado el número de habitantes (es solo informativo).');
+    const vpCampo = parseFloat($('ent-valor-punto').value);
+    if (!vpCampo) a1.push('Los euros por punto están vacíos o a 0: mientras tanto se calcula con 14,50 € por punto.');
+    if (!e.fechaMesa) a1.push('Falta la fecha de la Mesa General de Negociación: el documento mostrará «[fecha pendiente]».');
+    if (!e.fechaPleno) a1.push('Falta la fecha del Pleno: el documento mostrará «[fecha pendiente]».');
+    if (e.fechaMesa && e.fechaPleno && e.fechaMesa > e.fechaPleno) a1.push('La fecha de la Mesa de Negociación es posterior a la del Pleno. Normalmente la negociación va antes; revisa las fechas.');
+    if (!e.alcalde || !e.secretario) a1.push('Faltan los nombres para la firma (en «Datos de firma y expediente»).');
+
+    const a2 = [];
+    if (!appState.puestos.length) a2.push('Aún no hay puestos. Empieza con el ejemplo de Guareña o añade el primero.');
+    const vistos = {};
+    appState.puestos.forEach(p => { const c = String(p.codigo).toUpperCase(); vistos[c] = (vistos[c] || 0) + 1; });
+    const dup = Object.keys(vistos).filter(c => vistos[c] > 1);
+    if (dup.length) a2.push('Hay códigos repetidos: ' + dup.join(', ') + '. Conviene que cada puesto tenga un código distinto.');
+    const sinPts = appState.puestos.filter(p => puntosVPT(p) === 0).map(p => p.codigo);
+    if (sinPts.length) a2.push('Puestos sin puntos de valoración (complemento específico 0 €): ' + sinPts.join(', ') + '.');
+
+    const a3 = a1.filter(t => /Nombre|fecha|firma|14,50/.test(t)).concat(a2);
+    if (appState.edictoPersonalizado) a3.push('El texto del anuncio está editado a mano: si cambiaste datos del paso 1 después, pulsa «Volver a generar el texto desde los datos» (en «Editar el texto del anuncio»).');
+
+    pintarAvisos('avisos-entidad', a1, 'Avisos (no impiden continuar)');
+    pintarAvisos('avisos-puestos', a2, 'Avisos (no impiden continuar)');
+    pintarAvisos('avisos-bop', a3, 'Antes de publicar, revisa:');
+}
+
+/* ======================= Eventos ======================= */
+function toggleAyuda(btn) {
+    const panel = $(btn.getAttribute('aria-controls'));
+    if (!panel) return;
+    const abrir = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(abrir));
+    panel.hidden = !abrir;
+}
+
+const ACCIONES = {
+    'ir': el => cambiarTab(el.dataset.tab),
+    'continuar-puestos': () => continuarAPuestos(),
+    'continuar-bop': () => continuarADocumentoBOP(),
+    'guarena': () => cargarEjemploGuarena(),
+    'plantilla': el => cargarPlantilla(el.dataset.clave),
+    'exportar-json': () => exportarJSON(),
+    'abrir-json': () => $('import-json').click(),
+    'word': () => descargarWordBOP(),
+    'imprimir': () => imprimirBOP(),
+    'resetear': () => resetearTodo(),
+    'intro': () => abrirIntro(),
+    'intro-cerrar': () => cerrarIntro(),
+    'intro-guarena': async () => { cerrarIntro(); if (await cargarEjemploGuarena()) cambiarTab('tab-entidad'); },
+    'nuevo-puesto': () => { if (pestanaActual !== 'tab-puestos') cambiarTab('tab-puestos', true); nuevoPuesto(); },
+    'cancelar-edicion': () => { cancelarEdicionPuesto(); mostrarToast('Edición cancelada'); },
+    'editar': el => editarPuesto(el.dataset.id),
+    'duplicar': el => duplicarPuesto(el.dataset.id),
+    'eliminar': el => eliminarPuesto(el.dataset.id),
+    'regenerar-edicto': () => regenerarEdictoDesdeDatos()
+};
+
+function conectarEventos() {
+    document.addEventListener('click', ev => {
+        const help = ev.target.closest('.help-btn');
+        if (help) { toggleAyuda(help); return; }
+        const el = ev.target.closest('[data-action]');
+        if (!el) return;
+        const fn = ACCIONES[el.dataset.action];
+        if (fn) {
+            ev.preventDefault();
+            try {
+                const r = fn(el);
+                if (r && typeof r.catch === 'function') r.catch(err => console.error(err));
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    });
+
+    // Menú de herramientas en móvil: se cierra al elegir una acción, al pulsar fuera o con Escape
+    $('tools-toggle').addEventListener('click', ev => {
+        abrirHerramientas(ev.currentTarget.getAttribute('aria-expanded') !== 'true');
+    });
+    $('tools-menu').addEventListener('click', ev => {
+        if (ev.target.closest('.btn')) abrirHerramientas(false);
+    });
+    document.addEventListener('click', ev => {
+        if (!ev.target.closest('.toolbar')) abrirHerramientas(false);
+    });
+    document.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape' && $('tools-toggle').getAttribute('aria-expanded') === 'true') {
+            abrirHerramientas(false);
+            $('tools-toggle').focus();
+        }
+    });
+
+    // Paso 1: autoguardado al escribir
+    document.querySelectorAll('[data-ent]').forEach(el => {
+        el.addEventListener(el.tagName === 'SELECT' || el.type === 'date' ? 'change' : 'input', guardarEntidadSilencioso);
+    });
+    $('ent-valor-punto').addEventListener('input', actualizarValorPunto);
+
+    // Paso 2
+    $('form-puesto').addEventListener('submit', guardarPuesto);
+    $('p-naturaleza').addEventListener('change', actualizarOpcionesGrupo);
+    document.querySelectorAll('input[name="bloque-pol"]').forEach(cb => cb.addEventListener('change', aplicarBloquesSeleccionados));
+    $('vpt-factores').addEventListener('input', ev => {
+        const k = ev.target.dataset.factor;
+        if (!k) return;
+        if (ev.target.type === 'range') {
+            $('vpt-' + k).value = ev.target.value;
+        } else {
+            $('vpt-' + k + '-range').value = leerFactor(k);
+        }
+        recalcularVPTForm();
+    });
+    $('vpt-factores').addEventListener('change', ev => {
+        const k = ev.target.dataset.factor;
+        if (k && ev.target.type === 'number') fijarFactor(k, leerFactor(k));
+    });
+
+    // Paso 3: edición del anuncio
+    $('chk-editar-edicto').addEventListener('change', ev => activarEdicionEdicto(ev.target.checked));
+    $('print-area').addEventListener('focusout', ev => {
+        if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute('contenteditable')) guardarEdictoEditado();
+    });
+
+    // Archivos
+    $('import-json').addEventListener('change', importarJSON);
+    $('link-offline').addEventListener('click', descargarOffline);
+
+    // Intro
+    $('dlg-intro').addEventListener('close', () => {
+        try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* sin almacenamiento */ }
+    });
+
+    // Impresión desde el navegador (Ctrl+P) en cualquier paso
+    window.addEventListener('beforeprint', () => {
+        if (pestanaActual !== 'tab-bop') {
+            try { renderizarBOP(false); } catch (err) { console.error(err); }
+        }
+    });
+}
+
+function rellenarContadoresPlantillas() {
+    document.querySelectorAll('[data-tpl-count]').forEach(el => {
+        const tpl = PLANTILLAS[el.dataset.tplCount];
+        if (!tpl) return;
+        const plazas = tpl.puestos.reduce((s, p) => s + p.dotaciones, 0);
+        el.textContent = `${tpl.puestos.length} puestos tipo · ${plazas} plazas`;
+    });
+}
+
+/* ======================= Arranque ======================= */
+document.addEventListener('DOMContentLoaded', function () {
+    construirFactoresVPT();
+    conectarEventos();
+    rellenarContadoresPlantillas();
+    const hayDatos = cargarDesdeStorage();
+    sincronizarFormularioEntidad();
+    cancelarEdicionPuesto();
+    renderizarPuestos();
+    renderizarBOP(false);
+    actualizarAvisos();
+    cambiarTab('tab-entidad', true);
+    if (hayDatos) {
+        $('save-status-text').textContent = 'Datos recuperados de este navegador';
+    }
+    let introVista = false;
+    try { introVista = !!localStorage.getItem(INTRO_KEY); } catch (e) { /* sin almacenamiento */ }
+    if (!introVista && !hayDatos) abrirIntro();
+});
+</script>
+</body>
+</html>
